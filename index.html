@@ -1161,6 +1161,8 @@
                     r.per100 = { kcal: r.kcal * 100 / r.grams, protein: r.protein * 100 / r.grams, carbs: r.carbs * 100 / r.grams, fat: r.fat * 100 / r.grams };
                 }
                 if (food && r.unit !== 'جم') { r.unitName = r.unitName || food.unitName || ''; }
+                // مكوّن سعراته صفر ومالوش وزن (زي البيكنج بودر) مش «من غير كمية»
+                if (!(r.grams > 0) && !(r.kcal > 0)) r.zeroOk = true;
                 return r;
             }
             function loadRecipeFromFood(food) {
