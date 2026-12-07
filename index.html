@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أكلي | سجل أكلك وسعراته</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#14532d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Cairo', 'sans-serif'] } } } }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { scrollbar-width: none; }
+        input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+        .bar { transition: width .4s ease; }
+    </style>
+</head>
+<body class="bg-stone-50 text-slate-800 font-sans min-h-screen antialiased selection:bg-emerald-100">
+
+    <div class="max-w-lg mx-auto px-3.5 sm:px-4 py-4 sm:py-6 flex flex-col min-h-screen">
+
+        <!-- ==================== الشاشة الرئيسية ==================== -->
+        <div id="mainView" class="flex-1 flex flex-col pb-24">
+            <header class="mb-4">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <h1 class="text-2xl font-extrabold text-emerald-900 tracking-tight">أكلي</h1>
+                        <div class="flex items-center gap-2">
+                            <p class="min-w-0 flex-1 text-xs sm:text-sm text-slate-500 leading-snug">سجّل أكلك بالجرام أو بالعدد، واعرف سعراتك والبروتين</p>
+                            <button id="installAppBtn" type="button" class="hidden shrink-0 whitespace-nowrap text-[11px] font-semibold leading-none px-2 py-1 rounded-lg transition-colors bg-[#f5ecd7] text-[#7c4a1e] border border-[#e6d8b8] hover:bg-[#efe4c4]">ثبّت التطبيق</button>
+                        </div>
+                    </div>
+                    <button id="targetsBtn" type="button" class="shrink-0 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-100 transition-colors px-3 py-2 rounded-xl flex items-center gap-1.5">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+                        <span>هدفي</span>
+                    </button>
+                </div>
+
+                <div id="iosInstallHint" class="hidden mt-3 flex items-start gap-2 bg-slate-100 text-slate-600 text-xs leading-relaxed rounded-xl px-3 py-2">
+                    <p class="flex-1">للتثبيت: دوس على زرار المشاركة وبعدين «إضافة إلى الشاشة الرئيسية»</p>
+                    <button id="iosInstallHintDismiss" type="button" class="shrink-0 text-slate-400 hover:text-slate-700 font-bold px-1" aria-label="إخفاء">إخفاء</button>
+                </div>
+
+                <div class="mt-3 grid grid-cols-3 gap-2" aria-label="النسخ الاحتياطي والتصدير">
+                    <button id="backupBtn" type="button" class="flex items-center justify-center gap-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-[11px] sm:text-xs font-bold py-2 px-1 rounded-xl shadow-xs transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 4v12m0 0l-4-4m4 4l4-4" /></svg>
+                        <span>نسخة احتياطية</span>
+                    </button>
+                    <button id="restoreBtn" type="button" class="flex items-center justify-center gap-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-[11px] sm:text-xs font-bold py-2 px-1 rounded-xl shadow-xs transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1M12 16V4m0 0L8 8m4-4l4 4" /></svg>
+                        <span>استرجاع نسخة</span>
+                    </button>
+                    <button id="exportExcelBtn" type="button" class="flex items-center justify-center gap-1.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-[11px] sm:text-xs font-bold py-2 px-1 rounded-xl shadow-xs transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-6m3 6V7m3 10v-3M5 21h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                        <span>تصدير لإكسل</span>
+                    </button>
+                    <input id="restoreFileInput" type="file" accept=".json,application/json,text/plain" class="hidden">
+                </div>
+
+                <div class="mt-2 flex items-center justify-between gap-2">
+                    <button id="syncOpenBtn" type="button" class="flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-slate-500 hover:text-slate-800 px-1 py-1 rounded-lg transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>
+                        <span>المزامنة مع جوجل شيتس</span>
+                    </button>
+                    <span id="syncStatus" class="hidden items-center gap-1.5 text-[11px] font-semibold text-slate-500" aria-live="polite">
+                        <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                        <span id="syncStatusText"></span>
+                    </span>
+                </div>
+                <a id="openSheetBtn" class="hidden mt-1 inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold text-emerald-700 hover:text-emerald-900 px-1 py-1 rounded-lg transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                    <span>افتح الشيت</span>
+                </a>
+            </header>
+
+            <div id="viewTabs" class="grid grid-cols-3 gap-1 bg-stone-200/70 p-1 rounded-2xl mb-4" role="tablist" aria-label="العرض">
+                <button type="button" data-view="day" class="view-tab py-2.5 rounded-xl text-sm font-extrabold transition-all">اليوم</button>
+                <button type="button" data-view="week" class="view-tab py-2.5 rounded-xl text-sm font-extrabold transition-all">الأسبوع</button>
+                <button type="button" data-view="dict" class="view-tab py-2.5 rounded-xl text-sm font-extrabold transition-all">القاموس</button>
+            </div>
+
+            <!-- اليوم -->
+            <section id="dayView" class="flex flex-col gap-3" aria-label="اليوم">
+                <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-2 py-1.5">
+                    <button id="dayPrev" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-500 flex items-center justify-center" aria-label="اليوم اللي قبله">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                    </button>
+                    <div class="text-center">
+                        <p id="dayLabel" class="text-sm font-extrabold text-slate-800"></p>
+                        <button id="dayTodayBtn" type="button" class="hidden text-[11px] font-bold text-emerald-700">ارجع للنهارده</button>
+                    </div>
+                    <button id="dayNext" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-500 flex items-center justify-center" aria-label="اليوم اللي بعده">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                    </button>
+                </div>
+                <div id="totalsCard"></div>
+                <div id="mealsList" class="flex flex-col gap-3"></div>
+            </section>
+
+            <!-- الأسبوع -->
+            <section id="weekView" class="hidden flex-col gap-3" aria-label="الأسبوع">
+                <div class="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-2xl px-2 py-1.5">
+                    <button id="weekPrev" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-500 flex items-center justify-center" aria-label="الأسبوع اللي قبله">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                    </button>
+                    <p id="weekLabel" class="text-sm font-extrabold text-slate-800 text-center"></p>
+                    <button id="weekNext" type="button" class="w-9 h-9 rounded-xl hover:bg-slate-100 text-slate-500 flex items-center justify-center" aria-label="الأسبوع اللي بعده">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                    </button>
+                </div>
+                <div id="weekAvg"></div>
+                <div id="weekList" class="bg-white border border-slate-200 rounded-3xl p-3 flex flex-col gap-1"></div>
+            </section>
+
+            <!-- القاموس -->
+            <section id="dictView" class="hidden flex-col gap-3" aria-label="قاموس الأكل">
+                <button id="teachBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl font-extrabold text-emerald-900 bg-emerald-100 hover:bg-emerald-200 transition-all flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m6-6H6" /></svg>
+                    علّم التطبيق أكلة
+                </button>
+                <input id="dictSearch" type="search" placeholder="دوّر على أكلة…" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-emerald-400">
+                <p id="dictCount" class="text-[11px] font-semibold text-slate-400 px-1"></p>
+                <div id="dictList" class="flex flex-col gap-2"></div>
+            </section>
+        </div>
+
+        <button id="addMealBtn" type="button" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 bg-emerald-800 hover:bg-emerald-900 text-white font-extrabold text-base py-3.5 px-7 rounded-full shadow-xl shadow-emerald-900/20 flex items-center gap-2 transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m6-6H6" /></svg>
+            سجّل وجبة
+        </button>
+
+        <!-- ==================== تسجيل وجبة ==================== -->
+        <div id="entryView" class="hidden flex-1 flex-col pb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="entryTitle" class="text-xl font-extrabold text-slate-900">سجّل وجبة</h2>
+                <button id="entryCloseBtn" type="button" class="text-sm font-bold text-slate-400 hover:text-slate-700 px-2 py-1">رجوع</button>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-3xl p-4 flex flex-col gap-4 shadow-xs">
+                <div id="typeChips" class="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label="نوع الوجبة"></div>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="text-xs font-bold text-slate-600">اليوم
+                        <input id="entryDate" type="date" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-emerald-400">
+                    </label>
+                    <label class="text-xs font-bold text-slate-600">الساعة
+                        <input id="entryTime" type="time" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-emerald-400">
+                    </label>
+                </div>
+                <div>
+                    <label for="entryText" class="block text-xs font-bold text-slate-600 mb-1.5">كلت إيه؟</label>
+                    <textarea id="entryText" rows="3" placeholder="مثلاً: 40 جم بياض بيض و20 جم صفار و2 بيضة كاملة ونص رغيف" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-emerald-400 focus:bg-white resize-none"></textarea>
+                    <button id="calcBtn" type="button" class="w-full mt-2 py-3 px-4 rounded-2xl font-bold text-white bg-slate-900 hover:bg-slate-700 transition-all">احسب</button>
+                </div>
+            </div>
+
+            <p id="entryMsg" class="hidden mt-3 text-xs font-bold leading-relaxed rounded-2xl px-3 py-2.5"></p>
+
+            <div id="reviewBox" class="hidden mt-4 flex flex-col gap-2">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="text-sm font-extrabold text-slate-700">راجع الأصناف</h3>
+                    <p class="text-[11px] text-slate-400">عدّل أي رقم قبل الحفظ</p>
+                </div>
+                <div id="reviewList" class="flex flex-col gap-2"></div>
+                <button id="addRowBtn" type="button" class="w-full py-2.5 rounded-2xl text-sm font-bold text-slate-600 bg-white border border-dashed border-slate-300 hover:bg-slate-50">+ صنف</button>
+                <div id="entryTotals" class="bg-emerald-900 text-white rounded-2xl px-4 py-3"></div>
+            </div>
+
+            <p id="entryError" class="hidden mt-3 text-xs font-bold text-rose-600"></p>
+            <div class="grid grid-cols-2 gap-3 mt-4">
+                <button id="entrySaveBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition-all disabled:opacity-40">حفظ الوجبة</button>
+                <button id="entryCancelBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">إلغاء</button>
+            </div>
+        </div>
+
+        <!-- ==================== علّم التطبيق أكلة ==================== -->
+        <div id="teachView" class="hidden flex-1 flex-col pb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 id="teachTitle" class="text-xl font-extrabold text-slate-900">علّم التطبيق أكلة</h2>
+                <button id="teachCloseBtn" type="button" class="text-sm font-bold text-slate-400 hover:text-slate-700 px-2 py-1">رجوع</button>
+            </div>
+            <div id="teachTabs" class="grid grid-cols-3 gap-1 bg-stone-200/70 p-1 rounded-2xl mb-3" role="tablist">
+                <button type="button" data-teach-tab="photo" class="teach-tab py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all">صوّر العلبة</button>
+                <button type="button" data-teach-tab="manual" class="teach-tab py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all">اكتب القيم</button>
+                <button type="button" data-teach-tab="ask" class="teach-tab py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all">تعرف الأكلة دي؟</button>
+            </div>
+
+            <div id="photoBox" class="hidden bg-white border border-slate-200 rounded-3xl p-4 mb-3">
+                <p class="text-sm text-slate-500 mb-3 leading-relaxed">صوّر جدول «القيم الغذائية» اللي على العلبة، قريب وفي نور كويس.</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="cameraBtn" type="button" class="py-3 rounded-2xl font-bold text-white bg-slate-900 hover:bg-slate-700 flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><circle cx="12" cy="13" r="3" /></svg>
+                        صوّر
+                    </button>
+                    <button id="galleryBtn" type="button" class="py-3 rounded-2xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        من الصور
+                    </button>
+                </div>
+                <input id="cameraInput" type="file" accept="image/*" capture="environment" class="hidden">
+                <input id="galleryInput" type="file" accept="image/*" class="hidden">
+                <img id="photoPreview" alt="صورة العلبة" class="hidden mt-3 w-full max-h-56 object-contain rounded-2xl bg-slate-50">
+            </div>
+
+            <div id="askBox" class="hidden bg-white border border-slate-200 rounded-3xl p-4 mb-3">
+                <label for="askInput" class="block text-xs font-bold text-slate-600 mb-1.5">اسم الأكلة</label>
+                <div class="flex gap-2">
+                    <input id="askInput" type="text" placeholder="مثلاً: طعمية" class="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-emerald-400">
+                    <button id="askBtn" type="button" class="shrink-0 px-5 rounded-2xl font-bold text-white bg-slate-900 hover:bg-slate-700">اسأل</button>
+                </div>
+            </div>
+
+            <p id="teachMsg" class="hidden mb-3 text-xs font-bold leading-relaxed rounded-2xl px-3 py-2.5"></p>
+
+            <div id="teachForm" class="hidden bg-white border border-slate-200 rounded-3xl p-4 flex-col gap-3">
+                <div>
+                    <label for="tName" class="block text-xs font-bold text-slate-600 mb-1.5">الاسم</label>
+                    <input id="tName" type="text" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 focus:outline-none focus:border-emerald-400">
+                </div>
+                <div>
+                    <label for="tAliases" class="block text-xs font-bold text-slate-600 mb-1.5">أسماء تانية بتقولها <span class="font-semibold text-slate-400">(اختياري، افصل بـ ،)</span></label>
+                    <input id="tAliases" type="text" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 focus:outline-none focus:border-emerald-400">
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-600 mb-1.5">الأرقام دي لكل</p>
+                    <div id="basisChips" class="grid grid-cols-2 gap-1.5">
+                        <button type="button" data-basis="100" class="basis-chip py-2 rounded-xl text-sm font-bold border transition-all">100 جم</button>
+                        <button type="button" data-basis="unit" class="basis-chip py-2 rounded-xl text-sm font-bold border transition-all">وحدة واحدة</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="text-xs font-bold text-slate-600">الوحدة <span class="font-semibold text-slate-400">(رغيف، علبة…)</span>
+                        <input id="tUnitName" type="text" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-emerald-400">
+                    </label>
+                    <label class="text-xs font-bold text-slate-600">وزن الوحدة (جم)
+                        <input id="tUnitGrams" type="text" inputmode="decimal" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-emerald-400">
+                    </label>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="text-xs font-bold text-slate-600">السعرات
+                        <input id="tKcal" type="text" inputmode="decimal" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-emerald-400">
+                    </label>
+                    <label class="text-xs font-bold text-slate-600">بروتين (جم)
+                        <input id="tProtein" type="text" inputmode="decimal" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-emerald-400">
+                    </label>
+                    <label class="text-xs font-bold text-slate-600">كارب (جم)
+                        <input id="tCarbs" type="text" inputmode="decimal" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-emerald-400">
+                    </label>
+                    <label class="text-xs font-bold text-slate-600">دهون (جم)
+                        <input id="tFat" type="text" inputmode="decimal" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-emerald-400">
+                    </label>
+                </div>
+                <p id="teachError" class="hidden text-xs font-bold text-rose-600"></p>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="teachSaveBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition-all">احفظ في القاموس</button>
+                    <button id="teachCancelBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الهدف -->
+    <div id="targetsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-1 text-center">هدفك في اليوم</h3>
+            <p class="text-xs text-slate-500 mb-4 text-center">السعرات والبروتين هما الأهم. الكارب والدهون اختياري.</p>
+            <div class="grid grid-cols-2 gap-2">
+                <label class="text-xs font-bold text-slate-600">السعرات
+                    <input id="gKcal" type="text" inputmode="numeric" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
+                </label>
+                <label class="text-xs font-bold text-slate-600">بروتين (جم)
+                    <input id="gProtein" type="text" inputmode="numeric" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
+                </label>
+                <label class="text-xs font-bold text-slate-600">كارب (جم)
+                    <input id="gCarbs" type="text" inputmode="numeric" placeholder="اختياري" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm placeholder:text-slate-300 focus:outline-none focus:border-emerald-400">
+                </label>
+                <label class="text-xs font-bold text-slate-600">دهون (جم)
+                    <input id="gFat" type="text" inputmode="numeric" placeholder="اختياري" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm placeholder:text-slate-300 focus:outline-none focus:border-emerald-400">
+                </label>
+            </div>
+            <p id="targetsError" class="hidden text-xs font-bold text-rose-600 mt-2"></p>
+            <div class="grid grid-cols-2 gap-3 mt-5">
+                <button id="targetsSaveBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition-all">حفظ</button>
+                <button id="targetsCancelBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة اختيار طريقة الاسترجاع -->
+    <div id="restoreModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl text-center">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">استرجاع النسخة الاحتياطية</h3>
+            <p id="restoreModalText" class="text-sm text-slate-500 mb-6"></p>
+            <div class="flex flex-col gap-3">
+                <button id="restoreMergeBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-white bg-slate-900 hover:bg-slate-700 transition-all">إضافة للبيانات الحالية</button>
+                <button id="restoreReplaceBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-all">استبدال البيانات الحالية</button>
+                <button id="restoreCancelBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة المزامنة مع جوجل شيتس -->
+    <div id="syncModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl text-center my-auto">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900 mb-2">المزامنة مع جوجل شيتس</h3>
+
+            <div id="syncSetupView">
+                <p class="text-sm text-slate-500 mb-4">وجباتك وقاموس الأكل بيتحفظوا لوحدهم في شيت «أكلي» على حسابك في جوجل، وبيظهروا على أي موبايل تربطه. وكمان الشيت هو اللي بيحسب الأكلات الجديدة.</p>
+
+                <p id="syncNotReadyNote" class="hidden text-sm font-bold text-amber-700 bg-amber-50 rounded-2xl px-3 py-3 mb-4">الربط بالشيت لسه مش متاح. هيشتغل قريب، ولحد ما يشتغل أكلك محفوظ على الموبايل.</p>
+
+                <div id="syncPasswordLoginBox" class="hidden text-right mb-4">
+                    <label for="syncLoginPasswordInput" class="block text-xs font-bold text-slate-600 mb-1.5">كلمة سر الربط</label>
+                    <input id="syncLoginPasswordInput" type="password" dir="ltr" autocomplete="current-password" autocapitalize="off" spellcheck="false" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-left text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-slate-400 focus:bg-white">
+                    <p id="syncLoginError" class="hidden text-xs font-bold text-rose-600 mt-2"></p>
+                    <button id="syncLoginBtn" type="button" class="w-full mt-3 py-3 px-4 rounded-2xl font-bold text-white bg-slate-900 hover:bg-slate-700 transition-all">اربط بكلمة السر</button>
+                    <p class="text-[11px] text-slate-400 mt-2 leading-relaxed">اكتب كلمة السر اللي اخترتها من قايمة «أكلي» في الشيت.</p>
+                </div>
+
+                <details id="syncManualBox" class="text-right">
+                <summary class="text-xs font-bold text-slate-500 cursor-pointer mb-3 text-center">أو اربط بالباركود أو بالرابط والكود</summary>
+                <div class="text-right mb-3">
+                    <label for="syncUrlInput" class="block text-xs font-bold text-slate-600 mb-1.5">رابط الشيت</label>
+                    <input id="syncUrlInput" type="url" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-left text-slate-800 focus:outline-none focus:border-slate-400 focus:bg-white">
+                </div>
+                <div class="text-right mb-3">
+                    <label for="syncTokenInput" class="block text-xs font-bold text-slate-600 mb-1.5">كود الربط</label>
+                    <input id="syncTokenInput" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-left text-slate-800 focus:outline-none focus:border-slate-400 focus:bg-white">
+                </div>
+                <div class="text-right mb-3">
+                    <label for="syncSheetInput" class="block text-xs font-bold text-slate-600 mb-1.5">رابط فتح الشيت</label>
+                    <input id="syncSheetInput" type="url" dir="ltr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اختياري" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-left text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-slate-400 focus:bg-white">
+                </div>
+                <p id="syncSetupError" class="hidden text-xs font-bold text-rose-600 mb-3"></p>
+                </details>
+            </div>
+
+            <div id="syncActiveView" class="hidden">
+                <p class="text-sm text-slate-500 mb-1">المزامنة شغالة. أي وجبة أو أكلة جديدة بتتحفظ في الشيت لوحدها، وكل ما تفتح التطبيق بيجيب آخر حاجة من الشيت.</p>
+                <p id="syncActiveInfo" class="text-xs font-semibold text-slate-400 mb-4"></p>
+                <p id="syncActiveError" class="hidden text-xs font-bold text-rose-600 mb-3"></p>
+                <p id="aiKeyNote" class="hidden text-xs font-bold text-amber-700 bg-amber-50 rounded-2xl px-3 py-2.5 mb-3 leading-relaxed">حساب الأكلات الجديدة مستني مفتاح جيميناي: من الشيت افتح قايمة «أكلي» واختار «حط مفتاح جيميناي».</p>
+
+                <details id="syncPasswordBox" class="text-right mb-4 bg-slate-50 rounded-2xl px-3 py-2.5">
+                    <summary id="syncPasswordSummary" class="text-sm font-bold text-slate-700 cursor-pointer">كلمة سر الربط</summary>
+                    <p id="syncPasswordHint" class="text-xs text-slate-500 mt-2 mb-3 leading-relaxed"></p>
+                    <input id="syncNewPasswordInput" type="password" dir="ltr" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="كلمة السر (8 على الأقل)" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-left text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-slate-400 mb-2">
+                    <input id="syncNewPasswordInput2" type="password" dir="ltr" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="اكتبها مرة تانية" class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-left text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-slate-400">
+                    <p id="syncPasswordMsg" class="hidden text-xs font-bold mt-2"></p>
+                    <button id="syncPasswordSaveBtn" type="button" class="w-full mt-3 py-3 px-4 rounded-2xl font-bold text-white bg-slate-900 hover:bg-slate-700 transition-all">حفظ كلمة السر</button>
+                </details>
+            </div>
+
+            <div id="syncSetupButtons" class="flex flex-col gap-3 mt-2">
+                <button id="syncSaveBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-white bg-slate-900 hover:bg-slate-700 transition-all">حفظ وبدء المزامنة</button>
+                <button id="syncCancelBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">إلغاء</button>
+            </div>
+            <div id="syncActiveButtons" class="hidden flex flex-col gap-3">
+                <a id="openSheetModalBtn" class="hidden w-full py-3 px-4 rounded-2xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition-all text-center">افتح الشيت</a>
+                <button id="syncPullBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-white bg-slate-900 hover:bg-slate-700 transition-all">هات آخر حاجة من الشيت</button>
+                <button id="syncDisconnectBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-all">فصل المزامنة</button>
+                <button id="syncCloseBtn" type="button" class="w-full py-2 px-4 rounded-2xl text-sm font-bold text-slate-400 hover:text-slate-600 transition-all">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-2xl shadow-xl transition-all text-center w-max max-w-[92vw]"></div>
+
+    <script src="logic.js"></script>
+    <script>
+        (function () {
+            const C = window.AklyCore;
+            const MEALS_KEY = 'akly-preview:meals_v1';
+            const FOODS_KEY = 'akly-preview:foods_v1';
+            const SETTINGS_KEY = 'akly-preview:settings_v1';
+            const VIEW_KEY = 'akly-preview:view';
+            const TYPE_LABEL = {}; C.MEAL_TYPES.forEach((t) => { TYPE_LABEL[t.key] = t.label; });
+            const SOURCE_LABEL = { seed: 'أساسي', user: 'إنت', ai: 'تقدير', label: 'من العلبة' };
+            const $ = (id) => document.getElementById(id);
+
+            let meals = [];
+            let foods = [];
+            let settings = { targets: {} };
+            let view = 'day';
+            let selDate = today();
+            let weekEnd = today();
+
+            /* ---------- أدوات ---------- */
+            function today() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+            function nowTime() { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+            function fmt(n, d) { const v = Number(n) || 0; return v.toLocaleString('en-US', { maximumFractionDigits: d == null ? 0 : d }); }
+            function parseNum(s) { const n = C.parseNumber(s); return n === null || isNaN(n) ? null : n; }
+            function escapeHTML(str) { const d = document.createElement('div'); d.textContent = str == null ? '' : String(str); return d.innerHTML; }
+            function newId(p) { return (p || '') + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+            function dateObj(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+            function dayName(s, opts) {
+                try { return new Intl.DateTimeFormat('ar-EG-u-nu-latn', opts || { weekday: 'long', day: 'numeric', month: 'long' }).format(dateObj(s)); } catch (e) { return s; }
+            }
+            function dayTitle(s) {
+                const t = today();
+                if (s === t) return 'النهارده، ' + dayName(s, { day: 'numeric', month: 'long' });
+                if (s === C.addDays(t, -1)) return 'امبارح، ' + dayName(s, { day: 'numeric', month: 'long' });
+                return dayName(s);
+            }
+            let toastTimer = null;
+            function showToast(message) {
+                const t = $('toast');
+                t.textContent = message; t.classList.remove('hidden');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+            }
+            function countMeals(n) { return n === 1 ? 'وجبة واحدة' : n === 2 ? 'وجبتين' : (n >= 3 && n <= 10 ? n + ' وجبات' : n + ' وجبة'); }
+            function countFoods(n) { return n === 1 ? 'أكلة واحدة' : n === 2 ? 'أكلتين' : (n >= 3 && n <= 10 ? n + ' أكلات' : n + ' أكلة'); }
+
+            /* ---------- الحفظ ---------- */
+            function loadAll() {
+                try {
+                    const m = JSON.parse(localStorage.getItem(MEALS_KEY) || '[]');
+                    meals = Array.isArray(m) ? m.filter((x) => x && x.id && Array.isArray(x.items)) : [];
+                } catch (e) { meals = []; }
+                try {
+                    const raw = localStorage.getItem(FOODS_KEY);
+                    const f = raw ? JSON.parse(raw) : null;
+                    foods = Array.isArray(f) ? f.filter((x) => x && x.id && x.name) : C.SEED_FOODS.map((x) => Object.assign({}, x));
+                } catch (e) { foods = C.SEED_FOODS.map((x) => Object.assign({}, x)); }
+                try {
+                    const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+                    settings = Object.assign({ targets: {} }, s && typeof s === 'object' ? s : {});
+                    if (!settings.targets || typeof settings.targets !== 'object') settings.targets = {};
+                } catch (e) { settings = { targets: {} }; }
+                try { const v = localStorage.getItem(VIEW_KEY); if (['day', 'week', 'dict'].indexOf(v) !== -1) view = v; } catch (e) {}
+            }
+            function saveMeals() { try { localStorage.setItem(MEALS_KEY, JSON.stringify(meals)); } catch (e) { showToast('مفيش مساحة كفاية للحفظ على الجهاز'); } }
+            function saveFoods() { try { localStorage.setItem(FOODS_KEY, JSON.stringify(foods)); } catch (e) { showToast('مفيش مساحة كفاية للحفظ على الجهاز'); } }
+            function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {} }
+
+            /* ---------- العرض ---------- */
+            function setView(v) {
+                view = v;
+                try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
+                renderAll();
+            }
+            function renderTabs() {
+                document.querySelectorAll('.view-tab').forEach((b) => {
+                    const on = b.dataset.view === view;
+                    b.setAttribute('aria-selected', on ? 'true' : 'false');
+                    b.className = 'view-tab py-2.5 rounded-xl text-sm font-extrabold transition-all ' + (on ? 'bg-white text-emerald-900 shadow-sm' : 'text-slate-500 hover:text-slate-800');
+                });
+                [['day', 'dayView'], ['week', 'weekView'], ['dict', 'dictView']].forEach(([k, id]) => {
+                    $(id).classList.toggle('hidden', view !== k);
+                    $(id).classList.toggle('flex', view === k);
+                });
+            }
+            function bar(label, value, target, unit, color, id) {
+                const p = C.progress(value, target);
+                const valTxt = fmt(value, unit === 'سعرة' ? 0 : 1);
+                if (!p) {
+                    return '<div class="flex items-center justify-between text-sm" id="' + id + '"><span class="font-bold text-slate-600">' + label + '</span><span class="font-extrabold text-slate-800" data-val>' + valTxt + ' <span class="text-xs font-semibold text-slate-400">' + unit + '</span></span></div>';
+                }
+                const pct = Math.min(100, Math.max(0, p.pct));
+                const rest = p.over ? '<span class="text-rose-600">زيادة ' + fmt(-p.remaining) + '</span>' : 'باقي ' + fmt(p.remaining);
+                return '<div id="' + id + '"><div class="flex items-center justify-between text-sm mb-1"><span class="font-bold text-slate-600">' + label + '</span>' +
+                    '<span class="font-extrabold text-slate-800"><span data-val>' + valTxt + '</span> <span class="text-xs font-semibold text-slate-400">من ' + fmt(target) + ' ' + unit + '</span></span></div>' +
+                    '<div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="bar h-full rounded-full ' + (p.over ? 'bg-rose-400' : color) + '" style="width:' + pct + '%"></div></div>' +
+                    '<p class="text-[11px] font-semibold text-slate-400 mt-0.5">' + rest + ' ' + unit + ' • ' + p.pct + '%</p></div>';
+            }
+            function renderTotals() {
+                const t = C.dayTotals(meals, selDate);
+                const g = settings.targets || {};
+                const hasTargets = Number(g.kcal) > 0 || Number(g.protein) > 0;
+                let html = '<div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-xs">';
+                const kp = C.progress(t.kcal, g.kcal);
+                html += '<div class="flex items-end justify-between mb-3"><div><p class="text-xs font-bold text-slate-400">سعرات اليوم</p><p class="text-4xl font-black text-emerald-900 leading-tight" id="dayKcal">' + fmt(t.kcal) + '</p></div>' +
+                    (kp ? '<div class="text-left"><p class="text-xs font-bold text-slate-400">الهدف</p><p class="text-lg font-extrabold text-slate-700">' + fmt(g.kcal) + '</p></div>' : '') + '</div>';
+                html += '<div class="flex flex-col gap-3">';
+                if (kp) html += bar('السعرات', t.kcal, g.kcal, 'سعرة', 'bg-emerald-500', 'pKcal');
+                html += bar('بروتين', t.protein, g.protein, 'جم', 'bg-sky-500', 'pProtein');
+                html += bar('كارب', t.carbs, g.carbs, 'جم', 'bg-amber-400', 'pCarbs');
+                html += bar('دهون', t.fat, g.fat, 'جم', 'bg-orange-400', 'pFat');
+                html += '</div>';
+                if (!hasTargets) html += '<button type="button" data-open-targets class="w-full mt-4 py-2.5 rounded-2xl text-sm font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100">حدد هدفك في اليوم</button>';
+                html += '</div>';
+                $('totalsCard').innerHTML = html;
+            }
+            function itemLine(it) {
+                const q = it.qty == null || it.qty === '' ? '' : (it.unit === 'جم' ? fmt(it.qty, 1) + ' جم' : fmt(it.qty, 2) + ' ' + it.unit);
+                return '<li class="flex items-center justify-between gap-2 py-1.5 border-t border-slate-100 first:border-0">' +
+                    '<span class="min-w-0 truncate text-sm text-slate-700"><span class="font-bold">' + escapeHTML(it.name) + '</span>' + (q ? ' <span class="text-slate-400 text-xs">' + escapeHTML(q) + '</span>' : '') + '</span>' +
+                    '<span class="shrink-0 text-xs font-bold text-slate-500">' + fmt(it.kcal) + ' سعرة • بروتين ' + fmt(it.protein, 1) + '</span></li>';
+            }
+            let deleteArmed = null;
+            function renderMeals() {
+                const list = meals.filter((m) => m.date === selDate).sort((a, b) => {
+                    const o = { breakfast: 0, lunch: 1, dinner: 2, snack: 3 };
+                    return (a.time || '').localeCompare(b.time || '') || (o[a.type] - o[b.type]);
+                });
+                if (!list.length) {
+                    $('mealsList').innerHTML = '<div class="text-center py-10 px-6 bg-white/60 border border-dashed border-slate-200 rounded-3xl"><p class="text-sm font-bold text-slate-500">لسه مفيش أكل متسجل ' + (selDate === today() ? 'النهارده' : 'في اليوم ده') + '</p><p class="text-xs text-slate-400 mt-1">دوس «سجّل وجبة» واكتب اللي كلته بالجرام أو بالعدد</p></div>';
+                    return;
+                }
+                $('mealsList').innerHTML = list.map((m) => {
+                    const t = C.totals(m.items);
+                    const armed = deleteArmed === m.id;
+                    return '<article class="meal-card bg-white border border-slate-200 rounded-3xl p-4 shadow-xs" data-meal="' + escapeHTML(m.id) + '">' +
+                        '<div class="flex items-center justify-between gap-2 mb-1"><div class="flex items-center gap-2"><span class="text-xs font-extrabold text-emerald-900 bg-emerald-50 px-2.5 py-1 rounded-lg">' + TYPE_LABEL[m.type] + '</span>' +
+                        (m.time ? '<span class="text-xs font-semibold text-slate-400">' + escapeHTML(m.time) + '</span>' : '') + '</div>' +
+                        '<span class="text-sm font-extrabold text-slate-800">' + fmt(t.kcal) + ' سعرة</span></div>' +
+                        '<ul>' + m.items.map(itemLine).join('') + '</ul>' +
+                        '<div class="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-slate-100"><span class="text-[11px] font-semibold text-slate-400">بروتين ' + fmt(t.protein, 1) + ' • كارب ' + fmt(t.carbs, 1) + ' • دهون ' + fmt(t.fat, 1) + '</span>' +
+                        '<span class="flex gap-1"><button type="button" data-meal-edit="' + escapeHTML(m.id) + '" class="text-xs font-bold text-slate-500 hover:text-slate-900 px-2 py-1 rounded-lg hover:bg-slate-100">تعديل</button>' +
+                        '<button type="button" data-meal-del="' + escapeHTML(m.id) + '" class="text-xs font-bold px-2 py-1 rounded-lg ' + (armed ? 'text-white bg-rose-500' : 'text-rose-500 hover:bg-rose-50') + '">' + (armed ? 'متأكد؟' : 'حذف') + '</button></span></div></article>';
+                }).join('');
+            }
+            function renderDay() {
+                $('dayLabel').textContent = dayTitle(selDate);
+                $('dayTodayBtn').classList.toggle('hidden', selDate === today());
+                $('dayNext').disabled = selDate >= today();
+                $('dayNext').classList.toggle('opacity-30', selDate >= today());
+                renderTotals();
+                renderMeals();
+            }
+            function renderWeek() {
+                const days = C.weekDays(weekEnd);
+                $('weekLabel').textContent = dayName(days[0], { day: 'numeric', month: 'short' }) + ' – ' + dayName(days[6], { day: 'numeric', month: 'short' });
+                $('weekNext').disabled = weekEnd >= today();
+                $('weekNext').classList.toggle('opacity-30', weekEnd >= today());
+                const g = settings.targets || {};
+                const rows = days.map((d) => ({ d: d, t: C.dayTotals(meals, d), n: meals.filter((m) => m.date === d).length }));
+                const logged = rows.filter((r) => r.n > 0);
+                const max = Math.max(Number(g.kcal) || 0, ...rows.map((r) => r.t.kcal), 1);
+                const avg = logged.length ? C.totals(logged.map((r) => r.t)) : null;
+                $('weekAvg').innerHTML = '<div class="grid grid-cols-2 gap-2">' +
+                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط السعرات</p><p class="text-2xl font-black text-emerald-900" id="weekAvgKcal">' + (avg ? fmt(avg.kcal / logged.length) : '—') + '</p>' + (Number(g.kcal) > 0 ? '<p class="text-[11px] text-slate-400">الهدف ' + fmt(g.kcal) + '</p>' : '') + '</div>' +
+                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط البروتين</p><p class="text-2xl font-black text-sky-700" id="weekAvgProtein">' + (avg ? fmt(avg.protein / logged.length, 1) : '—') + '</p>' + (Number(g.protein) > 0 ? '<p class="text-[11px] text-slate-400">الهدف ' + fmt(g.protein) + ' جم</p>' : '') + '</div></div>' +
+                    '<p class="text-[11px] text-slate-400 mt-1.5 px-1">' + (logged.length ? 'المتوسط من ' + (logged.length === 1 ? 'يوم واحد' : logged.length === 2 ? 'يومين' : logged.length + ' أيام') + ' فيهم أكل متسجل' : 'مفيش أكل متسجل في الأسبوع ده') + '</p>';
+                $('weekList').innerHTML = rows.map((r) => {
+                    const w = Math.round(r.t.kcal / max * 100);
+                    const over = Number(g.kcal) > 0 && r.t.kcal > Number(g.kcal);
+                    const tl = Number(g.kcal) > 0 ? '<div class="absolute top-0 bottom-0 w-0.5 bg-slate-400/60" style="right:' + Math.round(Number(g.kcal) / max * 100) + '%"></div>' : '';
+                    return '<button type="button" data-week-day="' + r.d + '" class="week-row w-full text-right rounded-2xl px-2 py-2 hover:bg-slate-50">' +
+                        '<div class="flex items-center justify-between text-xs mb-1"><span class="font-bold ' + (r.d === today() ? 'text-emerald-800' : 'text-slate-600') + '">' + dayName(r.d, { weekday: 'long', day: 'numeric' }) + '</span>' +
+                        '<span class="font-bold text-slate-500">' + (r.n ? fmt(r.t.kcal) + ' سعرة • ' + fmt(r.t.protein, 1) + ' جم بروتين' : '—') + '</span></div>' +
+                        '<div class="relative h-3 bg-slate-100 rounded-full overflow-hidden"><div class="bar h-full rounded-full ' + (over ? 'bg-rose-400' : 'bg-emerald-500') + '" style="width:' + w + '%"></div>' + tl + '</div></button>';
+                }).join('');
+            }
+            function foodMatchesSearch(f, q) {
+                if (!q) return true;
+                const n = C.norm(q);
+                if (!n) return true;
+                // من أول الكلمة: «بيض» تلاقي «بياض بيض» ومش «رز أبيض»
+                return [f.name].concat(f.aliases || []).some((x) => { const w = C.norm(x); return w.indexOf(n) === 0 || w.indexOf(' ' + n) !== -1; });
+            }
+            let foodDeleteArmed = null;
+            function renderDict() {
+                const q = $('dictSearch').value.trim();
+                const list = foods.filter((f) => foodMatchesSearch(f, q)).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+                $('dictCount').textContent = countFoods(foods.length) + ' في القاموس' + (q ? ' • ظاهر ' + list.length : '');
+                if (!list.length) {
+                    $('dictList').innerHTML = '<p class="text-center text-sm text-slate-400 py-8">مفيش أكلة بالاسم ده. علّمها للتطبيق من الزرار اللي فوق.</p>';
+                    return;
+                }
+                $('dictList').innerHTML = list.map((f) => {
+                    const armed = foodDeleteArmed === f.id;
+                    const src = f.source === 'ai' || f.source === 'label' ? 'text-amber-700 bg-amber-50' : (f.source === 'user' ? 'text-sky-700 bg-sky-50' : 'text-slate-500 bg-slate-100');
+                    return '<div class="food-row bg-white border border-slate-200 rounded-2xl px-3.5 py-3" data-food="' + escapeHTML(f.id) + '">' +
+                        '<div class="flex items-center justify-between gap-2"><p class="min-w-0 truncate text-sm font-extrabold text-slate-800">' + escapeHTML(f.name) + '</p>' +
+                        '<span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-md ' + src + '">' + (SOURCE_LABEL[f.source] || 'إنت') + '</span></div>' +
+                        '<p class="text-xs text-slate-500 mt-1">لكل 100 جم: <span class="font-bold text-slate-700">' + fmt(f.kcal, 1) + ' سعرة</span> • بروتين ' + fmt(f.protein, 1) + ' • كارب ' + fmt(f.carbs, 1) + ' • دهون ' + fmt(f.fat, 1) + '</p>' +
+                        (f.unitName && f.unitGrams > 0 ? '<p class="text-[11px] text-slate-400 mt-0.5">1 ' + escapeHTML(f.unitName) + ' = ' + fmt(f.unitGrams, 1) + ' جم (' + fmt(f.kcal * f.unitGrams / 100) + ' سعرة)</p>' : '') +
+                        ((f.aliases || []).length ? '<p class="text-[11px] text-slate-400 mt-0.5 truncate">بيتقال كمان: ' + escapeHTML(f.aliases.join('، ')) + '</p>' : '') +
+                        '<div class="flex justify-end gap-1 mt-1.5"><button type="button" data-food-edit="' + escapeHTML(f.id) + '" class="text-xs font-bold text-slate-500 hover:text-slate-900 px-2 py-1 rounded-lg hover:bg-slate-100">تعديل</button>' +
+                        '<button type="button" data-food-del="' + escapeHTML(f.id) + '" class="text-xs font-bold px-2 py-1 rounded-lg ' + (armed ? 'text-white bg-rose-500' : 'text-rose-500 hover:bg-rose-50') + '">' + (armed ? 'متأكد؟' : 'حذف') + '</button></div></div>';
+                }).join('');
+            }
+            function renderAll() {
+                renderTabs();
+                if (view === 'day') renderDay();
+                else if (view === 'week') renderWeek();
+                else renderDict();
+            }
+
+            /* ---------- الشاشات ---------- */
+            function showScreen(name) {
+                $('mainView').classList.toggle('hidden', name !== 'main');
+                $('addMealBtn').classList.toggle('hidden', name !== 'main');
+                ['entryView', 'teachView'].forEach((id) => {
+                    $(id).classList.toggle('hidden', id !== name);
+                    $(id).classList.toggle('flex', id === name);
+                });
+                window.scrollTo(0, 0);
+            }
+
+            /* ---------- تسجيل وجبة ---------- */
+            let entry = null; // { id?, type, rows: [] }
+            function renderTypeChips() {
+                $('typeChips').innerHTML = C.MEAL_TYPES.map((t) => {
+                    const on = entry && entry.type === t.key;
+                    return '<button type="button" role="radio" aria-checked="' + on + '" data-meal-type="' + t.key + '" class="type-chip py-2 rounded-xl text-sm font-bold border transition-all ' +
+                        (on ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50') + '">' + t.label + '</button>';
+                }).join('');
+            }
+            function entryMsg(text, tone) {
+                const el = $('entryMsg');
+                if (!text) { el.classList.add('hidden'); return; }
+                el.textContent = text;
+                el.className = 'mt-3 text-xs font-bold leading-relaxed rounded-2xl px-3 py-2.5 ' + (tone === 'ok' ? 'text-emerald-800 bg-emerald-50' : 'text-amber-800 bg-amber-50');
+            }
+            function openEntry(meal) {
+                const h = new Date().getHours();
+                entry = meal
+                    ? { id: meal.id, type: meal.type, rows: meal.items.map((it) => Object.assign({}, it, { per100: it.per100 ? Object.assign({}, it.per100) : null })) }
+                    : { id: null, type: C.defaultMealType(h), rows: [] };
+                $('entryTitle').textContent = meal ? 'تعديل الوجبة' : 'سجّل وجبة';
+                $('entryDate').value = meal ? meal.date : (selDate || today());
+                $('entryTime').value = meal ? (meal.time || '') : nowTime();
+                $('entryText').value = meal ? (meal.text || '') : '';
+                $('entryError').classList.add('hidden');
+                entryMsg('');
+                renderTypeChips();
+                renderReview();
+                showScreen('entryView');
+                if (!meal) setTimeout(() => $('entryText').focus(), 50);
+            }
+            function closeEntry() { entry = null; showScreen('main'); renderAll(); }
+            function unitOptions(r) {
+                const opts = ['جم'];
+                if (r.unitName && r.unitGrams > 0) opts.push(r.unitName);
+                if (r.unit && opts.indexOf(r.unit) === -1) opts.push(r.unit);
+                return opts;
+            }
+            function rowBadge(r) {
+                if (r.fromAi) return '<span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-md">تقدير</span>';
+                if (!r.foodId && !r.per100) return '<span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md">مش في القاموس</span>';
+                if (!(r.grams > 0) && !(r.kcal > 0)) return '<span class="text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded-md">حدد الكمية</span>';
+                return '';
+            }
+            const inputCls = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 text-sm text-center text-slate-800 focus:outline-none focus:border-emerald-400 focus:bg-white';
+            function renderReview() {
+                const rows = entry ? entry.rows : [];
+                $('reviewBox').classList.toggle('hidden', !rows.length);
+                $('reviewList').innerHTML = rows.map((r, i) => {
+                    const qty = r.qty == null || r.qty === '' ? '' : String(C.round(r.qty, 2));
+                    const v = (k) => String(k === 'kcal' ? Math.round(r[k] || 0) : C.round(r[k] || 0, 1));
+                    return '<div class="review-row bg-white border ' + (!(r.grams > 0) && !(r.kcal > 0) ? 'border-rose-200' : 'border-slate-200') + ' rounded-2xl p-3" data-row="' + i + '">' +
+                        '<div class="flex items-center gap-2 mb-2"><input data-f="name" value="' + escapeHTML(r.name) + '" placeholder="اسم الصنف" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-400 focus:bg-white">' +
+                        '<span data-badge>' + rowBadge(r) + '</span><button type="button" data-remove="' + i + '" class="shrink-0 w-8 h-8 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-lg font-bold" aria-label="شيل الصنف">×</button></div>' +
+                        '<div class="grid grid-cols-2 gap-2 mb-2"><label class="text-[11px] font-bold text-slate-500">الكمية<input data-f="qty" inputmode="decimal" value="' + qty + '" class="mt-0.5 ' + inputCls + '"></label>' +
+                        '<label class="text-[11px] font-bold text-slate-500">الوحدة<select data-f="unit" class="mt-0.5 ' + inputCls + '">' + unitOptions(r).map((u) => '<option' + (u === r.unit ? ' selected' : '') + '>' + escapeHTML(u) + '</option>').join('') + '</select></label></div>' +
+                        '<div class="grid grid-cols-4 gap-1.5">' +
+                        [['kcal', 'سعرات'], ['protein', 'بروتين'], ['carbs', 'كارب'], ['fat', 'دهون']].map(([k, l]) => '<label class="text-[10px] font-bold text-slate-500">' + l + '<input data-f="' + k + '" inputmode="decimal" value="' + v(k) + '" class="mt-0.5 ' + inputCls + ' px-1"></label>').join('') +
+                        '</div><p data-grams class="text-[10px] text-slate-400 mt-1.5' + (r.grams > 0 && r.unit !== 'جم' ? '' : ' hidden') + '">= ' + fmt(r.grams, 1) + ' جم</p></div>';
+                }).join('');
+                renderEntryTotals();
+            }
+            function renderEntryTotals() {
+                if (!entry) return;
+                const t = C.totals(entry.rows);
+                $('entryTotals').innerHTML = '<div class="flex items-center justify-between"><span class="text-sm font-bold text-emerald-100">إجمالي الوجبة</span><span class="text-xl font-black" id="entryKcal">' + fmt(t.kcal) + ' سعرة</span></div>' +
+                    '<p class="text-xs text-emerald-100 mt-0.5">بروتين ' + fmt(t.protein, 1) + ' جم • كارب ' + fmt(t.carbs, 1) + ' جم • دهون ' + fmt(t.fat, 1) + ' جم</p>';
+            }
+            function refreshRowCard(i) {
+                // تحديث خانات القيم من غير ما نعيد رسم الكارت (علشان الكتابة ما تتقطعش)
+                if (!entry) return;
+                const card = document.querySelector('.review-row[data-row="' + i + '"]');
+                const r = entry.rows[i];
+                if (!card || !r) return;
+                ['kcal', 'protein', 'carbs', 'fat'].forEach((k) => {
+                    const el = card.querySelector('[data-f="' + k + '"]');
+                    if (el && document.activeElement !== el) el.value = String(k === 'kcal' ? Math.round(r[k] || 0) : C.round(r[k] || 0, 1));
+                });
+                const g = card.querySelector('[data-grams]');
+                if (g) { g.textContent = '= ' + fmt(r.grams, 1) + ' جم'; g.classList.toggle('hidden', !(r.grams > 0 && r.unit !== 'جم')); }
+                const b = card.querySelector('[data-badge]');
+                if (b) b.innerHTML = rowBadge(r);
+                const missing = !(r.grams > 0) && !(r.kcal > 0);
+                card.classList.toggle('border-rose-200', missing);
+                card.classList.toggle('border-slate-200', !missing);
+                renderEntryTotals();
+            }
+            function onReviewInput(e) {
+                const el = e.target;
+                const card = el.closest('.review-row');
+                if (!card || !entry) return;
+                const i = Number(card.dataset.row);
+                const r = entry.rows[i];
+                const f = el.dataset.f;
+                if (!r || !f) return;
+                if (f === 'name') { r.name = el.value; return; }
+                if (f === 'qty') { const n = parseNum(el.value); r.qty = n; C.recompute(r); if (!r.per100 && r.grams > 0 && (r.kcal || r.protein || r.carbs || r.fat)) C.setValue(r, 'kcal', r.kcal); refreshRowCard(i); return; }
+                if (f === 'unit') { r.unit = el.value; if (r.unit !== 'جم' && !(r.unitGrams > 0)) r.unitGrams = 0; C.recompute(r); renderReview(); return; }
+                if (['kcal', 'protein', 'carbs', 'fat'].indexOf(f) !== -1) {
+                    const n = parseNum(el.value);
+                    C.setValue(r, f, n == null ? 0 : n);
+                    r.edited = true;
+                    refreshRowCard(i);
+                }
+            }
+            function onReviewChange(e) {
+                const el = e.target;
+                if (el.dataset.f !== 'name' || !entry) return;
+                const i = Number(el.closest('.review-row').dataset.row);
+                const r = entry.rows[i];
+                const food = C.findFoodByName(foods, r.name);
+                if (food && food.id !== r.foodId) {
+                    r.foodId = food.id; r.fromAi = false; r.edited = false;
+                    r.per100 = { kcal: food.kcal, protein: food.protein, carbs: food.carbs, fat: food.fat };
+                    r.unitName = food.unitName || ''; r.unitGrams = Number(food.unitGrams) || 0;
+                    if (r.unit !== 'جم' && r.unit !== r.unitName) { r.unit = r.unitName && r.unitGrams > 0 ? r.unitName : 'جم'; }
+                    C.recompute(r);
+                    renderReview();
+                }
+            }
+
+            /* ---------- الحساب ---------- */
+            function aiErrorText(err) {
+                const c = err && err.code;
+                if (c === 'no_sync') return BUILTIN_SCRIPT_URL_OK() ? 'علشان التطبيق يحسب الأكلات اللي مش في القاموس، اربطه بالشيت الأول. لحد كده اكتب القيم بنفسك.' : 'حساب الأكلات اللي مش في القاموس لسه مش متاح. اكتب القيم بنفسك، أو علّم التطبيق الأكلة من القاموس.';
+                if (c === 'no_key') return 'حساب الأكلات الجديدة مستني مفتاح جيميناي: من الشيت افتح قايمة «أكلي» واختار «حط مفتاح جيميناي». لحد كده اكتب القيم بنفسك.';
+                if (c === 'bad_key') return 'مفتاح جيميناي اللي في الشيت مش شغال. حط مفتاح جديد من قايمة «أكلي» في الشيت.';
+                if (c === 'ai_quota') return 'خلص المسموح النهارده لحساب الأكلات الجديدة. جرّب بكرة، أو اكتب القيم بنفسك.';
+                if (c === 'unreadable_image' || c === 'bad_image') return 'الصورة مش واضحة كفاية. صوّر جدول القيم الغذائية قريب وفي نور كويس، أو اكتب القيم بنفسك.';
+                if (c === 'ai_unavailable') return 'الخدمة مشغولة دلوقتي. جرّب كمان شوية، أو اكتب القيم بنفسك.';
+                if (c === 'network') return 'مفيش نت دلوقتي. اكتب القيم بنفسك أو جرّب لما النت يرجع.';
+                if (c === 'bad_token') return 'الربط بالشيت محتاج يتجدد. افتح «المزامنة مع جوجل شيتس».';
+                return 'ماقدرناش نحسب دلوقتي. اكتب القيم بنفسك أو جرّب تاني.';
+            }
+            async function aiRequest(payload) {
+                if (!syncConfigured()) throw Object.assign(new Error('no_sync'), { code: 'no_sync' });
+                if (navigator.onLine === false) throw Object.assign(new Error('network'), { code: 'network' });
+                try { return await syncRequest(payload); }
+                catch (err) { if (err.code === 'bad_token') { syncAuthFailed = true; setSyncState('auth'); } throw err; }
+            }
+            function aiItemToRow(it) {
+                const row = { raw: it.name, name: it.name, foodId: null, qty: it.qty, unit: it.unit || 'جم', grams: it.grams, unitName: it.unit && it.unit !== 'جم' ? it.unit : '', unitGrams: Number(it.unitGrams) || 0,
+                    per100: it.per100 ? Object.assign({}, it.per100) : null, fromAi: true, source: 'ai' };
+                if (row.unit !== 'جم' && !(row.unitGrams > 0)) { row.unit = 'جم'; row.qty = it.grams || null; }
+                if (it.known === false) { row.fromAi = false; row.per100 = null; row.source = 'user'; }
+                return C.recompute(row);
+            }
+            async function calculate() {
+                if (!entry) return;
+                const text = $('entryText').value.trim();
+                $('entryError').classList.add('hidden');
+                if (!text) { entryMsg('اكتب اللي كلته الأول، مثلاً: 2 بيضة ونص رغيف'); return; }
+                const rows = C.parseMeal(text, foods);
+                const known = rows.filter((r) => r.foodId);
+                const unknown = rows.filter((r) => !r.foodId);
+                entry.rows = rows;
+                renderReview();
+                if (!unknown.length) { entryMsg(rows.some((r) => !(r.grams > 0)) ? 'فيه صنف من غير كمية. اكتب الكمية في الخانة الحمرا.' : 'كل الأصناف اتحسبت من القاموس.', rows.some((r) => !(r.grams > 0)) ? 'warn' : 'ok'); return; }
+                const btn = $('calcBtn');
+                btn.disabled = true; btn.textContent = 'بنحسب الأكلات الجديدة…';
+                entryMsg('');
+                try {
+                    const data = await aiRequest({ action: 'analyzeMeal', text: unknown.map((r) => r.raw).join('، '), hints: foods.map((f) => f.name).slice(0, 150) });
+                    const aiRows = (Array.isArray(data.items) ? data.items : []).map(aiItemToRow);
+                    if (!entry) return;
+                    entry.rows = known.concat(aiRows.length ? aiRows : unknown);
+                    renderReview();
+                    const notKnown = aiRows.filter((r) => !r.fromAi).length;
+                    entryMsg(notKnown ? 'فيه أكلة مش معروفة، اكتب قيمها بنفسك أو علّمها للتطبيق من القاموس.' : 'الأكلات اللي مكنتش في القاموس اتحسبت تقريبي. راجعها، وهتتحفظ في القاموس لما تحفظ الوجبة.', notKnown ? 'warn' : 'ok');
+                } catch (err) {
+                    entryMsg(aiErrorText(err));
+                } finally {
+                    btn.disabled = false; btn.textContent = 'احسب';
+                }
+            }
+
+            /* ---------- حفظ الوجبة ---------- */
+            function entryFail(msg) { const el = $('entryError'); el.textContent = msg; el.classList.remove('hidden'); }
+            function cleanItem(r) {
+                return { name: String(r.name || '').trim().slice(0, 80), foodId: r.foodId || null, qty: r.qty == null || r.qty === '' ? null : C.round(r.qty, 2), unit: r.unit || 'جم', grams: C.round(r.grams || 0, 1),
+                    unitGrams: r.unit !== 'جم' ? C.round(r.unitGrams || 0, 1) : 0, per100: r.per100 ? { kcal: C.round(r.per100.kcal, 2), protein: C.round(r.per100.protein, 2), carbs: C.round(r.per100.carbs, 2), fat: C.round(r.per100.fat, 2) } : null,
+                    kcal: Math.round(r.kcal || 0), protein: C.round(r.protein || 0, 1), carbs: C.round(r.carbs || 0, 1), fat: C.round(r.fat || 0, 1) };
+            }
+            function saveEntry() {
+                if (!entry) return;
+                $('entryError').classList.add('hidden');
+                if (!entry.rows.length) {
+                    if ($('entryText').value.trim()) { calculate(); return; }
+                    return entryFail('اكتب اللي كلته ودوس «احسب» الأول.');
+                }
+                const rows = entry.rows.filter((r) => String(r.name || '').trim());
+                if (!rows.length) return entryFail('اكتب اسم صنف واحد على الأقل.');
+                const bad = rows.find((r) => !(r.grams > 0) && !(r.kcal > 0));
+                if (bad) return entryFail('حدد كمية «' + bad.name.trim() + '» أو اكتب سعراتها.');
+                const date = $('entryDate').value || today();
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return entryFail('اختار اليوم.');
+                const now = Date.now();
+                // القاموس بيتعلم من كل صنف اتأكد
+                rows.forEach((r) => {
+                    let existing = r.foodId ? foods.find((f) => f.id === r.foodId) : null;
+                    if (!existing) existing = C.findFoodByName(foods, r.name);
+                    if (existing && !r.edited && !r.fromAi) { r.foodId = existing.id; return; }
+                    const food = C.foodFromRow(r, existing, now);
+                    if (!food) { if (existing) r.foodId = existing.id; return; }
+                    const idx = foods.findIndex((f) => f.id === food.id);
+                    if (idx === -1) foods.push(food); else foods[idx] = food;
+                    r.foodId = food.id;
+                    syncEnqueue('food', food);
+                });
+                saveFoods();
+                const meal = { id: entry.id || newId('m'), date: date, time: $('entryTime').value || '', type: entry.type, text: $('entryText').value.trim().slice(0, 500), items: rows.map(cleanItem), updatedAt: now };
+                const i = meals.findIndex((m) => m.id === meal.id);
+                if (i === -1) meals.push(meal); else meals[i] = meal;
+                saveMeals();
+                syncEnqueue('meal', meal);
+                selDate = date;
+                const wasEdit = !!entry.id;
+                entry = null;
+                view = 'day';
+                try { localStorage.setItem(VIEW_KEY, 'day'); } catch (e) {}
+                showScreen('main');
+                renderAll();
+                showToast(wasEdit ? 'اتعدلت الوجبة' : 'اتحفظت الوجبة: ' + fmt(C.totals(meal.items).kcal) + ' سعرة');
+            }
+            function deleteMeal(id) {
+                if (deleteArmed !== id) { deleteArmed = id; renderMeals(); setTimeout(() => { if (deleteArmed === id) { deleteArmed = null; renderMeals(); } }, 4000); return; }
+                deleteArmed = null;
+                meals = meals.filter((m) => m.id !== id);
+                saveMeals();
+                syncEnqueue('meal', null, id);
+                renderAll();
+                showToast('اتمسحت الوجبة');
+            }
+
+            /* ---------- الهدف ---------- */
+            function openTargets() {
+                const g = settings.targets || {};
+                $('gKcal').value = g.kcal || ''; $('gProtein').value = g.protein || ''; $('gCarbs').value = g.carbs || ''; $('gFat').value = g.fat || '';
+                $('targetsError').classList.add('hidden');
+                $('targetsModal').classList.remove('hidden'); $('targetsModal').classList.add('flex');
+            }
+            function closeTargets() { $('targetsModal').classList.add('hidden'); $('targetsModal').classList.remove('flex'); }
+            function saveTargets() {
+                const read = (id, max) => { const v = $(id).value.trim(); if (!v) return 0; const n = parseNum(v); return n != null && n >= 0 && n <= max ? Math.round(n) : NaN; };
+                const t = { kcal: read('gKcal', 10000), protein: read('gProtein', 1000), carbs: read('gCarbs', 2000), fat: read('gFat', 1000) };
+                if (Object.values(t).some((x) => isNaN(x))) { $('targetsError').textContent = 'اكتب أرقام بس.'; $('targetsError').classList.remove('hidden'); return; }
+                settings.targets = t;
+                saveSettings();
+                closeTargets();
+                renderAll();
+                showToast('اتحفظ هدفك');
+            }
+
+            /* ---------- علّم التطبيق أكلة ---------- */
+            let teach = null; // { tab, editId, source, basis }
+            function teachMsg(text, tone) {
+                const el = $('teachMsg');
+                if (!text) { el.classList.add('hidden'); return; }
+                el.innerHTML = text;
+                el.className = 'mb-3 text-xs font-bold leading-relaxed rounded-2xl px-3 py-2.5 ' + (tone === 'ok' ? 'text-emerald-800 bg-emerald-50' : (tone === 'info' ? 'text-slate-600 bg-slate-100' : 'text-amber-800 bg-amber-50'));
+            }
+            function setBasis(b) {
+                teach.basis = b;
+                document.querySelectorAll('.basis-chip').forEach((el) => {
+                    const on = el.dataset.basis === b;
+                    el.setAttribute('aria-pressed', on ? 'true' : 'false');
+                    el.className = 'basis-chip py-2 rounded-xl text-sm font-bold border transition-all ' + (on ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-slate-600 border-slate-200');
+                });
+            }
+            function showTeachForm(on) { $('teachForm').classList.toggle('hidden', !on); $('teachForm').classList.toggle('flex', on); }
+            function fillTeachForm(f) {
+                $('tName').value = f.name || '';
+                $('tAliases').value = (f.aliases || []).join('، ');
+                $('tKcal').value = f.kcal != null ? String(C.round(f.kcal, 1)) : '';
+                $('tProtein').value = f.protein != null ? String(C.round(f.protein, 1)) : '';
+                $('tCarbs').value = f.carbs != null ? String(C.round(f.carbs, 1)) : '';
+                $('tFat').value = f.fat != null ? String(C.round(f.fat, 1)) : '';
+                $('tUnitName').value = f.unitName || '';
+                $('tUnitGrams').value = f.unitGrams > 0 ? String(f.unitGrams) : '';
+                setBasis('100');
+                $('teachError').classList.add('hidden');
+                showTeachForm(true);
+            }
+            function setTeachTab(tab) {
+                teach.tab = tab;
+                document.querySelectorAll('.teach-tab').forEach((b) => {
+                    const on = b.dataset.teachTab === tab;
+                    b.setAttribute('aria-selected', on ? 'true' : 'false');
+                    b.className = 'teach-tab py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all ' + (on ? 'bg-white text-emerald-900 shadow-sm' : 'text-slate-500 hover:text-slate-800');
+                });
+                $('photoBox').classList.toggle('hidden', tab !== 'photo');
+                $('askBox').classList.toggle('hidden', tab !== 'ask');
+                teachMsg('');
+                if (tab === 'manual') {
+                    if ($('teachForm').classList.contains('hidden')) fillTeachForm({ name: $('askInput').value.trim() });
+                    teach.source = teach.editId ? teach.source : 'user';
+                } else if (!teach.editId) {
+                    showTeachForm(false);
+                }
+            }
+            function openTeach(food) {
+                teach = { tab: 'manual', editId: food ? food.id : null, source: food ? food.source : 'user', basis: '100' };
+                $('teachTitle').textContent = food ? 'تعديل أكلة' : 'علّم التطبيق أكلة';
+                $('teachTabs').classList.toggle('hidden', !!food);
+                $('askInput').value = '';
+                $('photoPreview').classList.add('hidden');
+                if (food) { fillTeachForm(food); setTeachTab('manual'); }
+                else { showTeachForm(false); setTeachTab('photo'); }
+                showScreen('teachView');
+            }
+            function closeTeach() { teach = null; showScreen('main'); renderAll(); }
+            function compressImage(file) {
+                return new Promise((resolve, reject) => {
+                    const url = URL.createObjectURL(file);
+                    const img = new Image();
+                    img.onload = () => {
+                        const max = 1280;
+                        let w = img.naturalWidth, h = img.naturalHeight;
+                        if (!w || !h) { URL.revokeObjectURL(url); reject(new Error('bad')); return; }
+                        const s = Math.min(1, max / Math.max(w, h));
+                        w = Math.round(w * s); h = Math.round(h * s);
+                        const c = document.createElement('canvas');
+                        c.width = w; c.height = h;
+                        const ctx = c.getContext('2d');
+                        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+                        ctx.drawImage(img, 0, 0, w, h);
+                        URL.revokeObjectURL(url);
+                        const dataUrl = c.toDataURL('image/jpeg', 0.8);
+                        resolve(dataUrl);
+                    };
+                    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad')); };
+                    img.src = url;
+                });
+            }
+            async function handlePhoto(file) {
+                if (!file || !teach) return;
+                showTeachForm(false);
+                let dataUrl;
+                try { dataUrl = await compressImage(file); }
+                catch (e) { teachMsg('ماقدرناش نفتح الصورة دي. جرّب صورة تانية.'); return; }
+                $('photoPreview').src = dataUrl;
+                $('photoPreview').classList.remove('hidden');
+                teachMsg('بنقرا العلبة…', 'info');
+                try {
+                    const data = await aiRequest({ action: 'analyzeLabel', mimeType: 'image/jpeg', imageBase64: dataUrl.split(',')[1] || '' });
+                    if (!teach) return;
+                    const f = data.food || {};
+                    teach.source = 'label';
+                    fillTeachForm({ name: f.name || '', kcal: f.kcal, protein: f.protein, carbs: f.carbs, fat: f.fat, unitName: f.basis === 'per_serving' && f.servingGrams > 0 ? 'حصة' : '', unitGrams: f.basis === 'per_serving' ? f.servingGrams : 0 });
+                    teachMsg(f.basis === 'per_serving' && f.servingGrams > 0
+                        ? 'العلبة كاتبة القيم لكل حصة ' + fmt(f.servingGrams, 1) + ' جم، وحولناها لكل 100 جم. راجع الأرقام واكتب اسم الأكلة.'
+                        : 'دي القيم لكل 100 جم من العلبة. راجع الأرقام واكتب اسم الأكلة.', 'ok');
+                    if (!$('tName').value) $('tName').focus();
+                } catch (err) {
+                    teachMsg(escapeHTML(aiErrorText(err)) + ' <button type="button" data-goto-tab="manual" class="underline">اكتب القيم</button>');
+                }
+            }
+            async function askFood() {
+                if (!teach) return;
+                const name = $('askInput').value.trim();
+                if (!name) { teachMsg('اكتب اسم الأكلة الأول.'); return; }
+                const btn = $('askBtn');
+                btn.disabled = true; btn.textContent = '…';
+                showTeachForm(false);
+                teachMsg('بنسأل…', 'info');
+                try {
+                    const d = await aiRequest({ action: 'askFood', name: name });
+                    if (!teach) return;
+                    if (!d.known) {
+                        teachMsg('مش متأكد من الأكلة دي، ومش هخمّن أرقام غلط. ' + (d.note ? escapeHTML(d.note) + ' ' : '') +
+                            '<br><button type="button" data-goto-tab="photo" class="underline">صوّر جدول القيم اللي على العلبة</button> أو <button type="button" data-goto-tab="manual" class="underline">اكتب القيم بنفسك</button>.');
+                        return;
+                    }
+                    teach.source = 'ai';
+                    fillTeachForm({ name: d.name || name, aliases: d.name && C.norm(d.name) !== C.norm(name) ? [name] : [], kcal: d.kcal, protein: d.protein, carbs: d.carbs, fat: d.fat, unitName: d.unitName, unitGrams: d.unitGrams });
+                    teachMsg('أيوه عارفها (الثقة: ' + (d.confidence === 'high' ? 'عالية' : 'متوسطة') + '). دي قيم تقريبية لكل 100 جم' + (d.note ? ' — ' + escapeHTML(d.note) : '') + '. راجعها قبل الحفظ.', 'ok');
+                } catch (err) {
+                    teachMsg(escapeHTML(aiErrorText(err)) + ' <button type="button" data-goto-tab="manual" class="underline">اكتب القيم</button>');
+                } finally {
+                    btn.disabled = false; btn.textContent = 'اسأل';
+                }
+            }
+            function teachFail(msg) { $('teachError').textContent = msg; $('teachError').classList.remove('hidden'); }
+            function saveTeach() {
+                if (!teach) return;
+                $('teachError').classList.add('hidden');
+                const name = $('tName').value.trim().slice(0, 80);
+                if (!name) return teachFail('اكتب اسم الأكلة.');
+                const vals = {};
+                for (const [k, id, max] of [['kcal', 'tKcal', 0], ['protein', 'tProtein', 0], ['carbs', 'tCarbs', 0], ['fat', 'tFat', 0]]) {
+                    const v = $(id).value.trim();
+                    const n = v ? parseNum(v) : 0;
+                    if (n == null || isNaN(n) || n < 0) return teachFail('اكتب أرقام صحيحة في القيم.');
+                    vals[k] = n;
+                }
+                const unitName = $('tUnitName').value.trim().slice(0, 30);
+                const ugRaw = $('tUnitGrams').value.trim();
+                const unitGrams = ugRaw ? parseNum(ugRaw) : 0;
+                if (unitGrams == null || isNaN(unitGrams) || unitGrams < 0 || unitGrams > 5000) return teachFail('وزن الوحدة لازم يكون رقم بالجرام.');
+                if (teach.basis === 'unit') {
+                    if (!(unitGrams > 0)) return teachFail('علشان نحسب لكل وحدة، اكتب وزن الوحدة بالجرام.');
+                    ['kcal', 'protein', 'carbs', 'fat'].forEach((k) => { vals[k] = vals[k] * 100 / unitGrams; });
+                }
+                if (vals.kcal > 900 || vals.protein > 100 || vals.carbs > 100 || vals.fat > 100) return teachFail('الأرقام دي أكبر من الممكن لكل 100 جم. راجعها.');
+                if (vals.protein + vals.carbs + vals.fat > 101) return teachFail('مجموع البروتين والكارب والدهون أكبر من 100 جم. راجع الأرقام.');
+                const aliases = $('tAliases').value.split(/[،,]/).map((s) => s.trim()).filter(Boolean).slice(0, 12);
+                const now = Date.now();
+                let existing = teach.editId ? foods.find((f) => f.id === teach.editId) : null;
+                let mergedInto = false;
+                if (!existing) { existing = C.findFoodByName(foods, name); mergedInto = !!existing; }
+                const food = Object.assign({}, existing || { id: newId('f') }, {
+                    name: name, aliases: aliases.filter((a) => C.norm(a) !== C.norm(name)),
+                    kcal: C.round(vals.kcal, 1), protein: C.round(vals.protein, 1), carbs: C.round(vals.carbs, 1), fat: C.round(vals.fat, 1),
+                    unitName: unitName && unitGrams > 0 ? unitName : '', unitGrams: unitName && unitGrams > 0 ? C.round(unitGrams, 1) : 0,
+                    source: teach.source === 'label' ? 'label' : (teach.source === 'ai' ? 'ai' : 'user'), updatedAt: now
+                });
+                if (teach.editId && existing && existing.source !== 'seed' && teach.source === existing.source) food.source = existing.source;
+                if (mergedInto && existing && C.norm(existing.name) !== C.norm(name)) food.name = existing.name;
+                const idx = foods.findIndex((f) => f.id === food.id);
+                if (idx === -1) foods.push(food); else foods[idx] = food;
+                saveFoods();
+                syncEnqueue('food', food);
+                const wasEdit = !!teach.editId;
+                teach = null;
+                view = 'dict';
+                try { localStorage.setItem(VIEW_KEY, 'dict'); } catch (e) {}
+                $('dictSearch').value = '';
+                showScreen('main');
+                renderAll();
+                showToast(wasEdit ? 'اتعدلت «' + food.name + '»' : (mergedInto ? 'اتحدثت «' + food.name + '» في القاموس' : 'اتعلّم التطبيق «' + food.name + '»'));
+            }
+            function deleteFood(id) {
+                if (foodDeleteArmed !== id) { foodDeleteArmed = id; renderDict(); setTimeout(() => { if (foodDeleteArmed === id) { foodDeleteArmed = null; renderDict(); } }, 4000); return; }
+                foodDeleteArmed = null;
+                const f = foods.find((x) => x.id === id);
+                foods = foods.filter((x) => x.id !== id);
+                saveFoods();
+                syncEnqueue('food', null, id);
+                renderDict();
+                showToast('اتمسحت «' + (f ? f.name : '') + '» من القاموس. الوجبات القديمة زي ما هي');
+            }
+
+            /* ==================== النسخة الاحتياطية والإكسل ==================== */
+            const BACKUP_APP_ID = 'akly';
+            function isTouchDevice() { return ('ontouchstart' in window) || navigator.maxTouchPoints > 0; }
+            function downloadBlob(blob, fileName) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+            }
+            async function shareOrDownload(blob, fileName, mimes) {
+                if (isTouchDevice() && navigator.canShare && window.File) {
+                    for (const type of mimes) {
+                        try {
+                            const file = new File([blob], fileName, { type: type });
+                            if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: fileName }); return 'shared'; }
+                        } catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; }
+                    }
+                }
+                downloadBlob(blob, fileName);
+                return 'downloaded';
+            }
+            async function createBackup() {
+                const data = { app: BACKUP_APP_ID, version: 1, exportedAt: new Date().toISOString(), meals: meals, foods: foods, settings: settings };
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const r = await shareOrDownload(blob, 'akly-backup-' + today() + '.json', ['application/json', 'text/plain']);
+                if (r !== 'cancelled') showToast('اتعملت نسخة فيها ' + countMeals(meals.length) + ' و' + countFoods(foods.length));
+            }
+            function sanitizeMeal(raw) {
+                if (!raw || typeof raw !== 'object' || !raw.id || !TYPE_LABEL[raw.type] || !/^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || '')) || !Array.isArray(raw.items)) return null;
+                const items = raw.items.filter((it) => it && String(it.name || '').trim()).map(cleanItem);
+                if (!items.length) return null;
+                return { id: String(raw.id).slice(0, 80), date: raw.date, time: /^\d{2}:\d{2}$/.test(String(raw.time || '')) ? raw.time : '', type: raw.type, text: String(raw.text || '').slice(0, 500), items: items, updatedAt: Number(raw.updatedAt) || 0 };
+            }
+            function sanitizeFood(raw) {
+                if (!raw || typeof raw !== 'object' || !raw.id || !String(raw.name || '').trim()) return null;
+                const n = (v, max) => Math.min(max, Math.max(0, Number(v) || 0));
+                const ug = n(raw.unitGrams, 5000);
+                return { id: String(raw.id).slice(0, 80), name: String(raw.name).trim().slice(0, 80), aliases: (Array.isArray(raw.aliases) ? raw.aliases : []).map((a) => String(a).trim()).filter(Boolean).slice(0, 12),
+                    kcal: n(raw.kcal, 900), protein: n(raw.protein, 100), carbs: n(raw.carbs, 100), fat: n(raw.fat, 100), unitName: ug > 0 ? String(raw.unitName || '').slice(0, 30) : '', unitGrams: raw.unitName ? ug : 0,
+                    source: SOURCE_LABEL[raw.source] ? raw.source : 'user', updatedAt: Number(raw.updatedAt) || 0 };
+            }
+            let pendingRestore = null;
+            function openRestoreModal() { $('restoreModal').classList.remove('hidden'); $('restoreModal').classList.add('flex'); }
+            function closeRestoreModal() { $('restoreModal').classList.add('hidden'); $('restoreModal').classList.remove('flex'); pendingRestore = null; }
+            async function handleRestoreFile(file) {
+                if (!file) return;
+                let data;
+                try { data = JSON.parse(await file.text()); } catch (e) { showToast('الملف ده مش نسخة احتياطية من أكلي'); return; }
+                if (!data || data.app !== BACKUP_APP_ID) { showToast('الملف ده مش نسخة احتياطية من أكلي'); return; }
+                const m = (Array.isArray(data.meals) ? data.meals : []).map(sanitizeMeal).filter(Boolean);
+                const f = (Array.isArray(data.foods) ? data.foods : []).map(sanitizeFood).filter(Boolean);
+                if (!m.length && !f.length) { showToast('النسخة دي فاضية'); return; }
+                pendingRestore = { meals: m, foods: f, settings: data.settings && typeof data.settings === 'object' ? data.settings : null };
+                if (!meals.length) { applyRestore('replace'); return; }
+                $('restoreModalText').textContent = 'النسخة فيها ' + countMeals(m.length) + ' و' + countFoods(f.length) + '. تحب ترجعها إزاي؟';
+                openRestoreModal();
+            }
+            function mergeNewer(cur, inc) {
+                const map = new Map(cur.map((x) => [x.id, x]));
+                inc.forEach((x) => { const c = map.get(x.id); if (!c || (Number(x.updatedAt) || 0) >= (Number(c.updatedAt) || 0)) map.set(x.id, x); });
+                return Array.from(map.values());
+            }
+            function applyRestore(mode) {
+                const p = pendingRestore;
+                if (!p) return;
+                const oldMeals = meals, oldFoods = foods;
+                if (mode === 'replace') { meals = p.meals; foods = p.foods.length ? p.foods : foods; }
+                else { meals = mergeNewer(meals, p.meals); foods = mergeNewer(foods, p.foods); }
+                if (p.settings && p.settings.targets && mode === 'replace') { settings.targets = Object.assign({}, p.settings.targets); saveSettings(); }
+                saveMeals(); saveFoods();
+                // الشيت: اللي اتغير يتبعت، واللي اتشال يتمسح
+                const changed = (now, old) => now.filter((x) => { const o = old.find((y) => y.id === x.id); return !o || JSON.stringify(o) !== JSON.stringify(x); });
+                changed(meals, oldMeals).forEach((x) => syncEnqueue('meal', x, null, true));
+                changed(foods, oldFoods).forEach((x) => syncEnqueue('food', x, null, true));
+                if (mode === 'replace') {
+                    oldMeals.filter((x) => !meals.some((y) => y.id === x.id)).forEach((x) => syncEnqueue('meal', null, x.id, true));
+                    oldFoods.filter((x) => !foods.some((y) => y.id === x.id)).forEach((x) => syncEnqueue('food', null, x.id, true));
+                }
+                syncFlush();
+                $('restoreModal').classList.add('hidden'); $('restoreModal').classList.remove('flex');
+                pendingRestore = null;
+                renderAll();
+                showToast('اترجعت ' + countMeals(p.meals.length) + ' و' + countFoods(p.foods.length));
+            }
+            function loadXlsxLib() {
+                if (window.XLSX) return Promise.resolve(window.XLSX);
+                return new Promise((resolve, reject) => {
+                    const s = document.createElement('script');
+                    s.src = 'vendor/xlsx.mini.min.js';
+                    s.onload = () => (window.XLSX ? resolve(window.XLSX) : reject(new Error('xlsx')));
+                    s.onerror = () => reject(new Error('xlsx'));
+                    document.head.appendChild(s);
+                });
+            }
+            async function exportToExcel() {
+                if (!meals.length && !foods.length) { showToast('مفيش حاجة تتصدر لسه'); return; }
+                let XLSX;
+                try { XLSX = await loadXlsxLib(); } catch (e) { showToast('ماقدرناش نجهز ملف الإكسل، جرّب تاني'); return; }
+                const sorted = meals.slice().sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+                const rows = [['التاريخ', 'الوقت', 'الوجبة', 'الصنف', 'الكمية', 'الوحدة', 'الجرامات', 'السعرات', 'بروتين (جم)', 'كارب (جم)', 'دهون (جم)']];
+                sorted.forEach((m) => m.items.forEach((it) => rows.push([m.date, m.time || '', TYPE_LABEL[m.type], it.name, it.qty == null ? '' : it.qty, it.unit, it.grams, it.kcal, it.protein, it.carbs, it.fat])));
+                const days = Array.from(new Set(sorted.map((m) => m.date))).sort();
+                const g = settings.targets || {};
+                const sum = [['التاريخ', 'السعرات', 'بروتين (جم)', 'كارب (جم)', 'دهون (جم)', 'عدد الوجبات', 'هدف السعرات', 'هدف البروتين']];
+                days.forEach((d) => { const t = C.dayTotals(meals, d); sum.push([d, t.kcal, t.protein, t.carbs, t.fat, meals.filter((m) => m.date === d).length, g.kcal || '', g.protein || '']); });
+                const dict = [['الاسم', 'أسماء تانية', 'سعرات / 100 جم', 'بروتين / 100 جم', 'كارب / 100 جم', 'دهون / 100 جم', 'الوحدة', 'جرامات الوحدة', 'المصدر']];
+                foods.slice().sort((a, b) => a.name.localeCompare(b.name, 'ar')).forEach((f) => dict.push([f.name, (f.aliases || []).join('، '), f.kcal, f.protein, f.carbs, f.fat, f.unitName || '', f.unitGrams || '', SOURCE_LABEL[f.source] || '']));
+                const wb = XLSX.utils.book_new();
+                wb.Workbook = { Views: [{ RTL: true }] };
+                [[rows, 'الوجبات', [12, 8, 8, 24, 8, 10, 10, 9, 11, 10, 10]], [sum, 'ملخص يومي', [12, 9, 11, 10, 10, 11, 12, 12]], [dict, 'القاموس', [24, 28, 13, 13, 13, 13, 12, 12, 10]]].forEach(([data, name, widths]) => {
+                    const ws = XLSX.utils.aoa_to_sheet(data);
+                    ws['!cols'] = widths.map((w) => ({ wch: w }));
+                    XLSX.utils.book_append_sheet(wb, ws, name);
+                });
+                const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                const blob = new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const r = await shareOrDownload(blob, 'akly-' + today() + '.xlsx', ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/octet-stream']);
+                if (r !== 'cancelled') showToast('اتصدر ملف الإكسل');
+            }
+
+            /* ==================== المزامنة مع جوجل شيتس ==================== */
+            const SYNC_PREFIX = 'akly-preview:sync_';
+            const SYNC_URL_KEY = SYNC_PREFIX + 'url';
+            const SYNC_TOKEN_KEY = SYNC_PREFIX + 'token';
+            const SYNC_SHEET_KEY = SYNC_PREFIX + 'sheet';
+            const SYNC_QUEUE_KEY = SYNC_PREFIX + 'queue';
+            const SYNC_LAST_KEY = SYNC_PREFIX + 'last';
+            const SYNC_KNOWN_KEY = SYNC_PREFIX + 'known';
+            // رابط الشيت الجاهز داخل التطبيق (يتحط وقت البناء): لا يفيد وحده، كل طلب يحتاج كلمة سر أو كود ربط
+            const BUILTIN_SCRIPT_URL = '';
+            const MIN_PASSWORD_LENGTH = 8;
+            const SYNC_BATCH = 100;
+            const SYNC_TIMEOUT_MS = 60000;
+            const PULL_GAP_MS = 60000;
+            let syncUrl = '', syncToken = '', syncSheet = '';
+            let syncHasPassword = null, syncHasKey = null;
+            let syncQueue = [];
+            let syncKnown = { meal: [], food: [] };
+            let syncBusy = false, pullBusy = false, lastPull = 0;
+            let syncState = 'idle';
+            let syncAuthFailed = false;
+            let syncDisconnectArmed = false;
+            const syncStatusEl = $('syncStatus');
+
+            function syncConfigured() { return !!(syncUrl && syncToken); }
+            function validSheetUrl(value) {
+                try { const u = new URL(value); return u.protocol === 'https:' && u.hostname === 'docs.google.com' && /^\/spreadsheets\/d\/[A-Za-z0-9_-]+/.test(u.pathname); } catch (e) { return false; }
+            }
+            function validSyncUrl(value) {
+                try {
+                    const u = new URL(value);
+                    if (u.protocol === 'https:' && u.hostname === 'script.google.com' && /\/exec\/?$/.test(u.pathname)) return true;
+                    if (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1')) return true;
+                } catch (e) {}
+                return false;
+            }
+            function builtinScriptUrl() { return validSyncUrl(BUILTIN_SCRIPT_URL) ? BUILTIN_SCRIPT_URL : ''; }
+            function BUILTIN_SCRIPT_URL_OK() { return !!builtinScriptUrl(); }
+            function refreshOpenSheetUi() {
+                const show = !!(syncConfigured() && validSheetUrl(syncSheet));
+                [$('openSheetBtn'), $('openSheetModalBtn')].forEach((el) => {
+                    if (show) { el.setAttribute('href', syncSheet); el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener noreferrer'); el.classList.remove('hidden'); }
+                    else { el.removeAttribute('href'); el.classList.add('hidden'); }
+                });
+            }
+            function loadSyncConfig() {
+                try {
+                    syncUrl = localStorage.getItem(SYNC_URL_KEY) || '';
+                    syncToken = localStorage.getItem(SYNC_TOKEN_KEY) || '';
+                    const s = localStorage.getItem(SYNC_SHEET_KEY) || '';
+                    syncSheet = validSheetUrl(s) ? s : '';
+                    const q = JSON.parse(localStorage.getItem(SYNC_QUEUE_KEY) || '[]');
+                    syncQueue = Array.isArray(q) ? q.filter((o) => o && o.id && (o.type === 'meal' || o.type === 'food')) : [];
+                    const k = JSON.parse(localStorage.getItem(SYNC_KNOWN_KEY) || '{}');
+                    syncKnown = { meal: Array.isArray(k.meal) ? k.meal : [], food: Array.isArray(k.food) ? k.food : [] };
+                } catch (e) { syncQueue = []; syncKnown = { meal: [], food: [] }; }
+                refreshOpenSheetUi();
+            }
+            function persistSyncQueue() { try { localStorage.setItem(SYNC_QUEUE_KEY, JSON.stringify(syncQueue)); } catch (e) {} }
+            function persistKnown() { try { localStorage.setItem(SYNC_KNOWN_KEY, JSON.stringify(syncKnown)); } catch (e) {} }
+            function syncEnqueue(type, rec, id, noFlush) {
+                if (!syncConfigured()) return;
+                const key = rec ? rec.id : id;
+                syncQueue = syncQueue.filter((o) => !(o.type === type && o.id === key));
+                syncQueue.push(rec ? { kind: 'upsert', type: type, id: key, rec: rec } : { kind: 'delete', type: type, id: key });
+                persistSyncQueue();
+                if (!noFlush) syncFlush();
+            }
+            function setSyncState(state) {
+                syncState = state;
+                refreshOpenSheetUi();
+                if (!syncConfigured()) { syncStatusEl.classList.add('hidden'); syncStatusEl.classList.remove('flex'); return; }
+                const pending = syncQueue.length;
+                const map = {
+                    saved: ['bg-emerald-500', 'text-slate-500', 'تم الحفظ في الشيت'],
+                    sending: ['bg-amber-400', 'text-slate-500', 'جاري الحفظ في الشيت…'],
+                    pulling: ['bg-amber-400', 'text-slate-500', 'بنجيب آخر حاجة من الشيت…'],
+                    offline: ['bg-amber-400', 'text-amber-700', 'في انتظار النت' + (pending ? ' (' + pending + ')' : '')],
+                    error: ['bg-amber-400', 'text-amber-700', 'تعذر الحفظ في الشيت، سنحاول لاحقاً'],
+                    auth: ['bg-rose-500', 'text-rose-600', 'الربط محتاج يتجدد، اضغط هنا']
+                };
+                const m = map[state] || map.saved;
+                $('syncDot').className = 'w-1.5 h-1.5 rounded-full ' + m[0];
+                syncStatusEl.className = 'flex items-center gap-1.5 text-[11px] font-semibold ' + m[1];
+                $('syncStatusText').textContent = m[2];
+                refreshSyncActiveInfo();
+            }
+            function refreshSyncActiveInfo() {
+                if (!syncConfigured()) return;
+                let last = '';
+                try { last = localStorage.getItem(SYNC_LAST_KEY) || ''; } catch (e) {}
+                const parts = [];
+                if (syncQueue.length > 0) parts.push('مستني الحفظ: ' + syncQueue.length);
+                if (last) { try { parts.push('آخر حفظ: ' + new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(last))); } catch (e) {} }
+                $('syncActiveInfo').textContent = parts.join(' • ');
+            }
+            async function syncRequest(payload, url, token) {
+                const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                const timer = controller ? setTimeout(() => controller.abort(), SYNC_TIMEOUT_MS) : null;
+                let res;
+                try {
+                    res = await fetch(url || syncUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(Object.assign({ token: token || syncToken }, payload)),
+                        redirect: 'follow', cache: 'no-store', credentials: 'omit',
+                        signal: controller ? controller.signal : undefined
+                    });
+                } catch (e) {
+                    throw Object.assign(new Error('network'), { code: 'network' });
+                } finally { if (timer) clearTimeout(timer); }
+                let data = null;
+                try { data = await res.json(); } catch (e) { throw Object.assign(new Error('bad_response'), { code: 'bad_response' }); }
+                if (!data || data.ok !== true) {
+                    const known = ['bad_token', 'bad_login', 'locked', 'weak_password', 'unknown_action', 'no_key', 'bad_key', 'ai_quota', 'ai_unavailable', 'ai_failed', 'unreadable_image', 'bad_image', 'busy'];
+                    const code = data && known.indexOf(data.error) !== -1 ? data.error : 'server';
+                    throw Object.assign(new Error(code), { code: code, data: data });
+                }
+                return data;
+            }
+            function addKnown(type, ids) { const s = new Set(syncKnown[type]); ids.forEach((i) => s.add(i)); syncKnown[type] = Array.from(s); }
+            function removeKnown(type, ids) { const s = new Set(syncKnown[type]); ids.forEach((i) => s.delete(i)); syncKnown[type] = Array.from(s); }
+            async function syncFlush() {
+                if (!syncConfigured() || syncBusy) return;
+                if (syncQueue.length === 0) { if (!pullBusy) setSyncState(syncAuthFailed ? 'auth' : 'saved'); return; }
+                if (syncAuthFailed) { setSyncState('auth'); return; }
+                if (navigator.onLine === false) { setSyncState('offline'); return; }
+                syncBusy = true;
+                setSyncState('sending');
+                try {
+                    while (syncQueue.length > 0) {
+                        const batch = syncQueue.slice(0, SYNC_BATCH);
+                        const pick = (type, kind) => batch.filter((o) => o.type === type && o.kind === kind);
+                        await syncRequest({
+                            action: 'sync',
+                            mealUpserts: pick('meal', 'upsert').map((o) => o.rec), mealDeletes: pick('meal', 'delete').map((o) => o.id),
+                            foodUpserts: pick('food', 'upsert').map((o) => o.rec), foodDeletes: pick('food', 'delete').map((o) => o.id)
+                        });
+                        ['meal', 'food'].forEach((t) => { addKnown(t, pick(t, 'upsert').map((o) => o.id)); removeKnown(t, pick(t, 'delete').map((o) => o.id)); });
+                        persistKnown();
+                        syncQueue = syncQueue.filter((o) => batch.indexOf(o) === -1);
+                        persistSyncQueue();
+                    }
+                    try { localStorage.setItem(SYNC_LAST_KEY, new Date().toISOString()); } catch (e) {}
+                    setSyncState('saved');
+                } catch (err) {
+                    if (err.code === 'bad_token') { syncAuthFailed = true; setSyncState('auth'); }
+                    else if (err.code === 'network') setSyncState(navigator.onLine === false ? 'offline' : 'error');
+                    else setSyncState('error');
+                } finally { syncBusy = false; }
+                if (syncQueue.length > 0 && syncState === 'saved') syncFlush();
+            }
+            async function waitFlush() { let n = 0; while (syncBusy && n++ < 200) await new Promise((r) => setTimeout(r, 100)); }
+            // يجيب الوجبات والقاموس من الشيت ويدمجهم مع الجهاز (آخر تعديل يكسب)
+            async function syncPull(opts) {
+                opts = opts || {};
+                if (!syncConfigured() || syncAuthFailed || pullBusy) return false;
+                if (navigator.onLine === false) { setSyncState('offline'); return false; }
+                pullBusy = true;
+                try {
+                    await syncFlush(); await waitFlush();
+                    if (syncAuthFailed) return false;
+                    setSyncState('pulling');
+                    const data = await syncRequest({ action: 'list' });
+                    const rMeals = (Array.isArray(data.meals) ? data.meals : []).map(sanitizeMeal).filter(Boolean);
+                    const rFoods = (Array.isArray(data.foods) ? data.foods : []).map(sanitizeFood).filter(Boolean);
+                    const q = (type, kind) => new Set(syncQueue.filter((o) => o.type === type && o.kind === kind).map((o) => o.id));
+                    const mm = C.mergeById(meals, rMeals, { known: new Set(syncKnown.meal), queuedUpserts: q('meal', 'upsert'), queuedDeletes: q('meal', 'delete') });
+                    const ff = C.mergeById(foods, rFoods, { known: new Set(syncKnown.food), queuedUpserts: q('food', 'upsert'), queuedDeletes: q('food', 'delete'), dropUntouchedSeeds: true });
+                    meals = mm.result; foods = ff.result;
+                    saveMeals(); saveFoods();
+                    syncQueue = syncQueue.filter((o) => !(o.kind === 'upsert' && ((o.type === 'meal' && mm.dropQueued.indexOf(o.id) !== -1) || (o.type === 'food' && ff.dropQueued.indexOf(o.id) !== -1))));
+                    syncKnown = { meal: Array.from(mm.known), food: Array.from(ff.known) };
+                    persistKnown();
+                    mm.toPush.forEach((x) => syncEnqueue('meal', x, null, true));
+                    ff.toPush.forEach((x) => syncEnqueue('food', x, null, true));
+                    persistSyncQueue();
+                    lastPull = Date.now();
+                    if (!entry && !teach) renderAll();
+                    setSyncState('saved');
+                    if (opts.toast) showToast(opts.toast + (rMeals.length ? ' (' + countMeals(rMeals.length) + ' في الشيت)' : ''));
+                    return true;
+                } catch (err) {
+                    if (err.code === 'bad_token') { syncAuthFailed = true; setSyncState('auth'); }
+                    else setSyncState(err.code === 'network' && navigator.onLine === false ? 'offline' : 'error');
+                    if (opts.showError) { $('syncActiveError').textContent = syncErrorMessage(err); $('syncActiveError').classList.remove('hidden'); }
+                    return false;
+                } finally {
+                    pullBusy = false;
+                    syncFlush();
+                }
+            }
+            function syncErrorMessage(err) {
+                if (err.code === 'bad_token') return 'كود الربط غير صحيح. انسخه مرة أخرى كما هو.';
+                if (err.code === 'bad_response') return 'الرابط لا يرد كما هو متوقع. تأكد أن الرابط منسوخ كاملاً.';
+                if (err.code === 'network') return 'تعذر الوصول للشيت. تأكد من اتصال النت.';
+                return 'حدث خطأ أثناء الاتصال بالشيت، حاول مرة أخرى.';
+            }
+            function renderSyncModal() {
+                const on = syncConfigured();
+                $('syncSetupView').classList.toggle('hidden', on);
+                $('syncSetupButtons').classList.toggle('hidden', on);
+                $('syncActiveView').classList.toggle('hidden', !on);
+                $('syncActiveButtons').classList.toggle('hidden', !on);
+                $('syncSetupError').classList.add('hidden');
+                $('syncActiveError').classList.add('hidden');
+                syncDisconnectArmed = false;
+                $('syncDisconnectBtn').textContent = 'فصل المزامنة';
+                renderSetupMode();
+                renderPasswordBox();
+                $('aiKeyNote').classList.toggle('hidden', !(on && syncHasKey === false));
+                if (on) refreshSyncActiveInfo();
+            }
+            function renderSetupMode() {
+                const has = !!builtinScriptUrl();
+                $('syncPasswordLoginBox').classList.toggle('hidden', !has);
+                $('syncNotReadyNote').classList.toggle('hidden', has);
+                $('syncLoginError').classList.add('hidden');
+                updateSetupButtons();
+            }
+            function updateSetupButtons() { $('syncSaveBtn').classList.toggle('hidden', !$('syncManualBox').open); }
+            function renderPasswordBox() {
+                $('syncPasswordMsg').classList.add('hidden');
+                if (syncHasPassword === true) {
+                    $('syncPasswordSummary').textContent = 'كلمة سر الربط (محفوظة)';
+                    $('syncPasswordHint').textContent = 'كلمة السر محفوظة. لو عايز تغيّرها اكتب الجديدة مرتين.';
+                    $('syncPasswordSaveBtn').textContent = 'تغيير كلمة السر';
+                } else {
+                    $('syncPasswordSummary').textContent = 'كلمة سر الربط';
+                    $('syncPasswordHint').textContent = 'اختر كلمة سر تربط بها أي موبايل جديد من غير باركود. اكتبها مرتين.';
+                    $('syncPasswordSaveBtn').textContent = 'حفظ كلمة السر';
+                }
+            }
+            async function refreshPingState() {
+                if (!syncConfigured() || syncAuthFailed) return;
+                try {
+                    const d = await syncRequest({ action: 'ping' });
+                    syncHasPassword = d.hasPassword === true ? true : (d.hasPassword === false ? false : null);
+                    syncHasKey = d.hasGeminiKey === true ? true : (d.hasGeminiKey === false ? false : null);
+                } catch (e) { return; }
+                if (syncConfigured()) { renderPasswordBox(); $('aiKeyNote').classList.toggle('hidden', syncHasKey !== false); }
+            }
+            function waitText(minutes) { const m = Math.max(1, Number(minutes) || 60); return m >= 60 ? Math.ceil(m / 60) + ' ساعة' : m + ' دقيقة'; }
+            function loginErrorMessage(err) {
+                const data = err.data || {};
+                if (err.code === 'bad_login') { const left = Number(data.attemptsLeft); return 'كلمة السر غير صحيحة.' + (left > 0 ? ' باقي ' + left + (left <= 2 ? ' محاولة.' : ' محاولات.') : ''); }
+                if (err.code === 'locked') return 'تم إيقاف المحاولة مؤقتاً. جرّب بعد ' + waitText(data.retryMinutes) + '، أو اربط بالباركود.';
+                if (err.code === 'bad_token' || err.code === 'unknown_action') return 'الربط بكلمة السر لسه مش متاح. اربط بالباركود مؤقتاً.';
+                return syncErrorMessage(err);
+            }
+            async function loginWithPassword() {
+                const url = builtinScriptUrl();
+                const pw = $('syncLoginPasswordInput').value.trim();
+                $('syncLoginError').classList.add('hidden');
+                if (!url) return;
+                if (!pw) { $('syncLoginError').textContent = 'اكتب كلمة السر أولاً.'; $('syncLoginError').classList.remove('hidden'); return; }
+                const btn = $('syncLoginBtn');
+                btn.disabled = true; btn.textContent = 'جاري الربط…';
+                try {
+                    const data = await syncRequest({ action: 'login', password: pw }, url, '');
+                    $('syncLoginPasswordInput').value = '';
+                    if (typeof data.token !== 'string' || !data.token) throw Object.assign(new Error('server'), { code: 'server' });
+                    const result = await applySyncCredentials(url, data.token, { silent: true, sheet: typeof data.sheet === 'string' ? data.sheet : '' });
+                    if (!result.ok) { $('syncLoginError').textContent = syncErrorMessage(result.error || {}); $('syncLoginError').classList.remove('hidden'); return; }
+                    syncHasPassword = true;
+                } catch (err) {
+                    $('syncLoginError').textContent = loginErrorMessage(err);
+                    $('syncLoginError').classList.remove('hidden');
+                } finally {
+                    btn.disabled = false; btn.textContent = 'اربط بكلمة السر';
+                }
+            }
+            async function saveSyncPassword() {
+                const a = $('syncNewPasswordInput').value.trim(), b = $('syncNewPasswordInput2').value.trim();
+                const say = (text, ok) => { const el = $('syncPasswordMsg'); el.textContent = text; el.className = 'text-xs font-bold mt-2 ' + (ok ? 'text-emerald-600' : 'text-rose-600'); };
+                if (!a || !b) return say('اكتب كلمة السر مرتين.', false);
+                if (a !== b) return say('كلمتا السر غير متطابقتين.', false);
+                if (Array.from(a).length < MIN_PASSWORD_LENGTH) return say('كلمة السر لازم تكون ' + MIN_PASSWORD_LENGTH + ' حروف أو أرقام على الأقل.', false);
+                const btn = $('syncPasswordSaveBtn');
+                btn.disabled = true; btn.textContent = 'جاري الحفظ…';
+                try {
+                    await syncRequest({ action: 'setPassword', password: a });
+                    $('syncNewPasswordInput').value = ''; $('syncNewPasswordInput2').value = '';
+                    syncHasPassword = true;
+                    renderPasswordBox();
+                    say('تم حفظ كلمة السر. استخدمها لربط أي موبايل جديد.', true);
+                    showToast('تم حفظ كلمة السر');
+                } catch (err) {
+                    if (err.code === 'weak_password') say('كلمة السر سهلة التخمين. اختر كلمة أطول أو أصعب.', false);
+                    else if (err.code === 'bad_token') { syncAuthFailed = true; setSyncState('auth'); say('الربط محتاج يتجدد. اربط من جديد الأول.', false); }
+                    else say(syncErrorMessage(err), false);
+                } finally {
+                    btn.disabled = false; btn.textContent = syncHasPassword === true ? 'تغيير كلمة السر' : 'حفظ كلمة السر';
+                }
+            }
+            function openSyncModal() {
+                if (syncConfigured() && syncAuthFailed) {
+                    $('syncUrlInput').value = syncUrl; $('syncTokenInput').value = ''; $('syncSheetInput').value = validSheetUrl(syncSheet) ? syncSheet : '';
+                    renderSetupMode();
+                    $('syncSetupView').classList.remove('hidden'); $('syncSetupButtons').classList.remove('hidden');
+                    $('syncActiveView').classList.add('hidden'); $('syncActiveButtons').classList.add('hidden');
+                    $('syncSetupError').classList.add('hidden');
+                } else {
+                    renderSyncModal();
+                    if (!syncConfigured()) { $('syncUrlInput').value = ''; $('syncTokenInput').value = ''; $('syncSheetInput').value = ''; }
+                }
+                $('syncLoginPasswordInput').value = ''; $('syncNewPasswordInput').value = ''; $('syncNewPasswordInput2').value = '';
+                $('syncPasswordBox').open = false; $('syncManualBox').open = false;
+                updateSetupButtons();
+                $('syncModal').classList.remove('hidden'); $('syncModal').classList.add('flex');
+                refreshPingState();
+            }
+            function closeSyncModal() { $('syncModal').classList.add('hidden'); $('syncModal').classList.remove('flex'); }
+            function clearSyncHashFromAddress() { try { if (location.hash && location.hash.indexOf('#sync=') === 0) history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+            function decodeSyncPayload(raw) {
+                if (!raw) return null;
+                try {
+                    let b64 = String(raw).replace(/-/g, '+').replace(/_/g, '/');
+                    while (b64.length % 4) b64 += '=';
+                    const data = JSON.parse(decodeURIComponent(escape(atob(b64))));
+                    const url = data && typeof data.u === 'string' ? data.u.trim() : '';
+                    const token = data && typeof data.t === 'string' ? data.t.trim() : '';
+                    const sheet = data && typeof data.s === 'string' ? data.s.trim() : '';
+                    if (!url || !token) return null;
+                    return { url: url, token: token, sheet: sheet };
+                } catch (e) { return null; }
+            }
+            async function applySyncCredentials(url, token, opts) {
+                opts = opts || {};
+                const silent = !!opts.silent;
+                const fail = (code, err) => { const e = err || Object.assign(new Error(code), { code: code }); if (!silent) throw e; return { ok: false, error: e }; };
+                if (!url || !token) return fail('missing');
+                if (!validSyncUrl(url)) return fail('bad_url');
+                let ping;
+                try { ping = await syncRequest({ action: 'ping' }, url, token); } catch (err) { return fail(err.code, err); }
+                const changedSheet = syncUrl !== url;
+                syncUrl = url; syncToken = token;
+                syncHasKey = ping.hasGeminiKey === true ? true : (ping.hasGeminiKey === false ? false : null);
+                syncHasPassword = ping.hasPassword === true ? true : (ping.hasPassword === false ? false : null);
+                if (opts.sheet != null && String(opts.sheet).trim() && validSheetUrl(String(opts.sheet).trim())) syncSheet = String(opts.sheet).trim();
+                syncAuthFailed = false;
+                if (changedSheet) { syncKnown = { meal: [], food: [] }; persistKnown(); }
+                try {
+                    localStorage.setItem(SYNC_URL_KEY, syncUrl);
+                    localStorage.setItem(SYNC_TOKEN_KEY, syncToken);
+                    if (syncSheet && validSheetUrl(syncSheet)) localStorage.setItem(SYNC_SHEET_KEY, syncSheet);
+                    else { localStorage.removeItem(SYNC_SHEET_KEY); syncSheet = ''; }
+                } catch (e) {}
+                closeSyncModal();
+                await syncPull({ toast: 'تم الربط بالشيت' });
+                return { ok: true };
+            }
+            async function connectSync() {
+                const url = $('syncUrlInput').value.trim(), token = $('syncTokenInput').value.trim(), sheet = $('syncSheetInput').value.trim();
+                const errEl = $('syncSetupError');
+                errEl.classList.add('hidden');
+                if (!url || !token) { errEl.textContent = 'اكتب رابط الشيت وكود الربط أولاً.'; errEl.classList.remove('hidden'); return; }
+                if (!validSyncUrl(url)) { errEl.textContent = 'رابط الشيت غير صحيح. انسخه كما هو.'; errEl.classList.remove('hidden'); return; }
+                const btn = $('syncSaveBtn');
+                btn.disabled = true; btn.textContent = 'جاري الاتصال…';
+                try { await applySyncCredentials(url, token, { silent: false, sheet: sheet }); }
+                catch (err) { errEl.textContent = syncErrorMessage(err); errEl.classList.remove('hidden'); }
+                btn.disabled = false; btn.textContent = 'حفظ وبدء المزامنة';
+            }
+            async function consumeSyncHash() {
+                let raw = '';
+                try { const h = location.hash || ''; if (h.indexOf('#sync=') !== 0) return false; raw = h.slice('#sync='.length); } catch (e) { return false; }
+                clearSyncHashFromAddress();
+                const payload = decodeSyncPayload(raw);
+                if (!payload) { showToast('رابط الربط غير صالح'); return true; }
+                const result = await applySyncCredentials(payload.url, payload.token, { silent: true, sheet: payload.sheet || '' });
+                if (!result.ok) { const err = result.error || {}; showToast(err.code === 'bad_url' ? 'رابط الربط غير صالح' : syncErrorMessage(err)); }
+                return true;
+            }
+            function disconnectSync() {
+                if (!syncDisconnectArmed) { syncDisconnectArmed = true; $('syncDisconnectBtn').textContent = 'تأكيد فصل المزامنة؟'; return; }
+                syncUrl = ''; syncToken = ''; syncSheet = ''; syncQueue = []; syncAuthFailed = false; syncKnown = { meal: [], food: [] };
+                try { [SYNC_URL_KEY, SYNC_TOKEN_KEY, SYNC_SHEET_KEY, SYNC_QUEUE_KEY, SYNC_LAST_KEY, SYNC_KNOWN_KEY].forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+                setSyncState('idle');
+                closeSyncModal();
+                showToast('تم فصل المزامنة. أكلك باقي على الموبايل');
+            }
+
+            /* ==================== الأحداث ==================== */
+            document.querySelectorAll('.view-tab').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+            $('dayPrev').addEventListener('click', () => { selDate = C.addDays(selDate, -1); deleteArmed = null; renderDay(); });
+            $('dayNext').addEventListener('click', () => { if (selDate < today()) { selDate = C.addDays(selDate, 1); deleteArmed = null; renderDay(); } });
+            $('dayTodayBtn').addEventListener('click', () => { selDate = today(); renderDay(); });
+            $('weekPrev').addEventListener('click', () => { weekEnd = C.addDays(weekEnd, -7); renderWeek(); });
+            $('weekNext').addEventListener('click', () => { if (weekEnd < today()) { weekEnd = C.addDays(weekEnd, 7); if (weekEnd > today()) weekEnd = today(); renderWeek(); } });
+            $('weekList').addEventListener('click', (e) => { const b = e.target.closest('[data-week-day]'); if (b) { selDate = b.dataset.weekDay; setView('day'); } });
+            $('totalsCard').addEventListener('click', (e) => { if (e.target.closest('[data-open-targets]')) openTargets(); });
+            $('mealsList').addEventListener('click', (e) => {
+                const ed = e.target.closest('[data-meal-edit]'); const del = e.target.closest('[data-meal-del]');
+                if (ed) { const m = meals.find((x) => x.id === ed.dataset.mealEdit); if (m) openEntry(m); }
+                else if (del) deleteMeal(del.dataset.mealDel);
+            });
+            $('addMealBtn').addEventListener('click', () => openEntry(null));
+            $('typeChips').addEventListener('click', (e) => { const b = e.target.closest('[data-meal-type]'); if (b && entry) { entry.type = b.dataset.mealType; renderTypeChips(); } });
+            $('calcBtn').addEventListener('click', calculate);
+            $('reviewList').addEventListener('input', onReviewInput);
+            $('reviewList').addEventListener('change', (e) => { if (e.target.dataset.f === 'unit') return; onReviewChange(e); });
+            $('reviewList').addEventListener('change', (e) => { if (e.target.dataset.f === 'unit') onReviewInput(e); });
+            $('reviewList').addEventListener('focusout', (e) => { const f = e.target.dataset && e.target.dataset.f; if (f && f !== 'name' && f !== 'unit') { const card = e.target.closest('.review-row'); if (card) setTimeout(() => refreshRowCard(Number(card.dataset.row)), 0); } });
+            $('reviewList').addEventListener('click', (e) => { const b = e.target.closest('[data-remove]'); if (b && entry) { entry.rows.splice(Number(b.dataset.remove), 1); renderReview(); } });
+            $('addRowBtn').addEventListener('click', () => { if (!entry) return; entry.rows.push(C.recompute({ raw: '', name: '', foodId: null, qty: null, unit: 'جم', grams: 0, unitName: '', unitGrams: 0, per100: null })); renderReview(); const inputs = document.querySelectorAll('.review-row [data-f="name"]'); if (inputs.length) inputs[inputs.length - 1].focus(); });
+            $('entrySaveBtn').addEventListener('click', saveEntry);
+            $('entryCancelBtn').addEventListener('click', closeEntry);
+            $('entryCloseBtn').addEventListener('click', closeEntry);
+            $('targetsBtn').addEventListener('click', openTargets);
+            $('targetsSaveBtn').addEventListener('click', saveTargets);
+            $('targetsCancelBtn').addEventListener('click', closeTargets);
+            $('targetsModal').addEventListener('click', (e) => { if (e.target === $('targetsModal')) closeTargets(); });
+            $('dictSearch').addEventListener('input', renderDict);
+            $('dictList').addEventListener('click', (e) => {
+                const ed = e.target.closest('[data-food-edit]'); const del = e.target.closest('[data-food-del]');
+                if (ed) { const f = foods.find((x) => x.id === ed.dataset.foodEdit); if (f) openTeach(f); }
+                else if (del) deleteFood(del.dataset.foodDel);
+            });
+            $('teachBtn').addEventListener('click', () => openTeach(null));
+            document.querySelectorAll('.teach-tab').forEach((b) => b.addEventListener('click', () => setTeachTab(b.dataset.teachTab)));
+            $('teachMsg').addEventListener('click', (e) => { const b = e.target.closest('[data-goto-tab]'); if (b) setTeachTab(b.dataset.gotoTab); });
+            document.querySelectorAll('.basis-chip').forEach((b) => b.addEventListener('click', () => setBasis(b.dataset.basis)));
+            $('cameraBtn').addEventListener('click', () => $('cameraInput').click());
+            $('galleryBtn').addEventListener('click', () => $('galleryInput').click());
+            ['cameraInput', 'galleryInput'].forEach((id) => $(id).addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; handlePhoto(f); }));
+            $('askBtn').addEventListener('click', askFood);
+            $('askInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); askFood(); } });
+            $('teachSaveBtn').addEventListener('click', saveTeach);
+            $('teachCancelBtn').addEventListener('click', closeTeach);
+            $('teachCloseBtn').addEventListener('click', closeTeach);
+            $('backupBtn').addEventListener('click', createBackup);
+            $('restoreBtn').addEventListener('click', () => $('restoreFileInput').click());
+            $('restoreFileInput').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; handleRestoreFile(f); });
+            $('restoreMergeBtn').addEventListener('click', () => applyRestore('merge'));
+            $('restoreReplaceBtn').addEventListener('click', () => applyRestore('replace'));
+            $('restoreCancelBtn').addEventListener('click', closeRestoreModal);
+            $('exportExcelBtn').addEventListener('click', exportToExcel);
+            $('syncOpenBtn').addEventListener('click', openSyncModal);
+            syncStatusEl.addEventListener('click', () => { if (syncState === 'auth') openSyncModal(); });
+            $('syncSaveBtn').addEventListener('click', connectSync);
+            $('syncLoginBtn').addEventListener('click', loginWithPassword);
+            $('syncLoginPasswordInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); loginWithPassword(); } });
+            $('syncManualBox').addEventListener('toggle', updateSetupButtons);
+            $('syncPasswordSaveBtn').addEventListener('click', saveSyncPassword);
+            $('syncCancelBtn').addEventListener('click', closeSyncModal);
+            $('syncCloseBtn').addEventListener('click', closeSyncModal);
+            $('syncPullBtn').addEventListener('click', async () => {
+                syncAuthFailed = false;
+                const btn = $('syncPullBtn'); btn.disabled = true; const old = btn.textContent; btn.textContent = 'جاري التحميل…';
+                $('syncActiveError').classList.add('hidden');
+                const ok = await syncPull({ showError: true });
+                btn.disabled = false; btn.textContent = old;
+                if (ok) { closeSyncModal(); showToast('اتحدّث من الشيت'); }
+            });
+            $('syncDisconnectBtn').addEventListener('click', disconnectSync);
+            $('syncModal').addEventListener('click', (e) => { if (e.target === $('syncModal')) closeSyncModal(); });
+            document.addEventListener('keydown', (e) => {
+                if (e.key !== 'Escape') return;
+                if (!$('syncModal').classList.contains('hidden')) closeSyncModal();
+                else if (!$('targetsModal').classList.contains('hidden')) closeTargets();
+                else if (!$('restoreModal').classList.contains('hidden')) closeRestoreModal();
+            });
+            window.addEventListener('online', () => syncFlush());
+            window.addEventListener('offline', () => { if (syncConfigured()) setSyncState('offline'); });
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState !== 'visible') return;
+                if (Date.now() - lastPull > PULL_GAP_MS) syncPull(); else syncFlush();
+            });
+            setInterval(() => { syncFlush(); }, 60000);
+
+            // تشغيل التطبيق
+            loadAll();
+            loadSyncConfig();
+            renderAll();
+            window.addEventListener('hashchange', () => { consumeSyncHash(); });
+            (async function startSync() {
+                const fromHash = await consumeSyncHash();
+                if (fromHash) return;
+                if (!syncConfigured()) return;
+                setSyncState(syncQueue.length > 0 ? (navigator.onLine === false ? 'offline' : 'sending') : 'saved');
+                syncPull();
+            })();
+        })();
+    </script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+        }
+        (function () {
+            const installBtn = document.getElementById('installAppBtn');
+            const iosHint = document.getElementById('iosInstallHint');
+            const iosHintDismiss = document.getElementById('iosInstallHintDismiss');
+            const IOS_HINT_KEY = 'akly-preview:ios_hint_hidden';
+            let deferredPrompt = null;
+            function isStandalone() { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
+            function isIosDevice() { const ua = window.navigator.userAgent || ''; return /iPad|iPhone|iPod/.test(ua) || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1); }
+            function hideInstallUi() { installBtn.classList.add('hidden'); iosHint.classList.add('hidden'); }
+            if (isStandalone()) { hideInstallUi(); return; }
+            window.addEventListener('beforeinstallprompt', (event) => { event.preventDefault(); deferredPrompt = event; installBtn.classList.remove('hidden'); iosHint.classList.add('hidden'); });
+            installBtn.addEventListener('click', async () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                try { await deferredPrompt.userChoice; } catch (e) {}
+                deferredPrompt = null; installBtn.classList.add('hidden');
+            });
+            window.addEventListener('appinstalled', () => { deferredPrompt = null; hideInstallUi(); });
+            if (isIosDevice()) {
+                let hidden = false;
+                try { hidden = localStorage.getItem(IOS_HINT_KEY) === '1'; } catch (e) {}
+                if (!hidden) iosHint.classList.remove('hidden');
+                iosHintDismiss.addEventListener('click', () => { iosHint.classList.add('hidden'); try { localStorage.setItem(IOS_HINT_KEY, '1'); } catch (e) {} });
+            }
+        })();
+    </script>
+</body>
+</html>
