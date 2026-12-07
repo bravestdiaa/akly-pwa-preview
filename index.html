@@ -186,10 +186,45 @@
                 <h2 id="teachTitle" class="text-xl font-extrabold text-slate-900">علّم التطبيق أكلة</h2>
                 <button id="teachCloseBtn" type="button" class="text-sm font-bold text-slate-400 hover:text-slate-700 px-2 py-1">رجوع</button>
             </div>
-            <div id="teachTabs" class="grid grid-cols-3 gap-1 bg-stone-200/70 p-1 rounded-2xl mb-3" role="tablist">
+            <div id="teachTabs" class="grid grid-cols-4 gap-1 bg-stone-200/70 p-1 rounded-2xl mb-3" role="tablist">
                 <button type="button" data-teach-tab="photo" class="teach-tab py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all">صوّر العلبة</button>
                 <button type="button" data-teach-tab="manual" class="teach-tab py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all">اكتب القيم</button>
                 <button type="button" data-teach-tab="ask" class="teach-tab py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all">تعرف الأكلة دي؟</button>
+                <button type="button" data-teach-tab="recipe" class="teach-tab py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all">من المكونات</button>
+            </div>
+
+            <div id="recipeBox" class="hidden flex-col gap-3 mb-3">
+                <div class="bg-white border border-slate-200 rounded-3xl p-4 flex flex-col gap-3">
+                    <div>
+                        <label for="rName" class="block text-xs font-bold text-slate-600 mb-1.5">اسم الأكلة</label>
+                        <input id="rName" type="text" placeholder="مثلاً: حلاوة طحينية" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-emerald-400">
+                    </div>
+                    <div>
+                        <label for="recipeText" class="block text-xs font-bold text-slate-600 mb-1.5">المكونات وكمياتها</label>
+                        <textarea id="recipeText" rows="3" placeholder="مثلاً: 200 جم طحينة و50 جم لبن بودرة و10 جم ستيفيا" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-emerald-400 focus:bg-white resize-none"></textarea>
+                        <button id="recipeCalcBtn" type="button" class="w-full mt-2 py-3 px-4 rounded-2xl font-bold text-white bg-slate-900 hover:bg-slate-700 transition-all">احسب المكونات</button>
+                    </div>
+                </div>
+                <p id="recipeMsg" class="hidden text-xs font-bold leading-relaxed rounded-2xl px-3 py-2.5"></p>
+                <div id="recipeReviewBox" class="hidden flex-col gap-2">
+                    <div class="flex items-center justify-between px-1">
+                        <h3 class="text-sm font-extrabold text-slate-700">راجع المكونات</h3>
+                        <p class="text-[11px] text-slate-400">عدّل أي رقم قبل الحفظ</p>
+                    </div>
+                    <div id="recipeList" class="flex flex-col gap-2"></div>
+                    <button id="recipeAddRowBtn" type="button" class="w-full py-2.5 rounded-2xl text-sm font-bold text-slate-600 bg-white border border-dashed border-slate-300 hover:bg-slate-50">+ مكوّن</button>
+                    <div class="bg-white border border-slate-200 rounded-3xl p-4">
+                        <label for="recipeFinal" class="block text-xs font-bold text-slate-600 mb-1.5">وزن الأكلة بعد ما تجهز (جم) <span class="font-semibold text-slate-400">(اختياري)</span></label>
+                        <input id="recipeFinal" type="text" inputmode="decimal" placeholder="لو اتغير الوزن في الطبخ أو بالمية" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-300 focus:outline-none focus:border-emerald-400">
+                        <p id="recipeFinalHint" class="text-[11px] text-slate-400 mt-1.5"></p>
+                    </div>
+                    <div id="recipeSummary" class="bg-white border border-slate-200 rounded-3xl p-4 overflow-x-auto"></div>
+                    <p id="recipeError" class="hidden text-xs font-bold text-rose-600"></p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button id="recipeSaveBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition-all">احفظ في القاموس</button>
+                        <button id="recipeCancelBtn" type="button" class="w-full py-3.5 px-4 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">إلغاء</button>
+                    </div>
+                </div>
             </div>
 
             <div id="photoBox" class="hidden bg-white border border-slate-200 rounded-3xl p-4 mb-3">
@@ -267,29 +302,87 @@
     </div>
 
     <!-- نافذة الهدف -->
-    <div id="targetsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs" role="dialog" aria-modal="true">
-        <div class="bg-white rounded-3xl w-full max-w-sm p-6 shadow-2xl">
+    <div id="targetsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl my-auto">
             <h3 class="text-lg font-extrabold text-slate-900 mb-1 text-center">هدفك في اليوم</h3>
-            <p class="text-xs text-slate-500 mb-4 text-center">السعرات والبروتين هما الأهم. الكارب والدهون اختياري.</p>
-            <div class="grid grid-cols-2 gap-2">
-                <label class="text-xs font-bold text-slate-600">السعرات
-                    <input id="gKcal" type="text" inputmode="numeric" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
-                </label>
-                <label class="text-xs font-bold text-slate-600">بروتين (جم)
-                    <input id="gProtein" type="text" inputmode="numeric" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-400">
-                </label>
-                <label class="text-xs font-bold text-slate-600">كارب (جم)
-                    <input id="gCarbs" type="text" inputmode="numeric" placeholder="اختياري" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm placeholder:text-slate-300 focus:outline-none focus:border-emerald-400">
-                </label>
-                <label class="text-xs font-bold text-slate-600">دهون (جم)
-                    <input id="gFat" type="text" inputmode="numeric" placeholder="اختياري" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm placeholder:text-slate-300 focus:outline-none focus:border-emerald-400">
-                </label>
+            <p class="text-xs text-slate-500 mb-3 text-center leading-relaxed">اكتب حد أدنى وحد أقصى، زي البروتين من 150 لـ 180 جم. لو كتبت رقم واحد بس يبقى ده هدفك.</p>
+            <button id="openCalcBtn" type="button" class="w-full mb-4 py-3 px-4 rounded-2xl font-extrabold text-emerald-900 bg-emerald-100 hover:bg-emerald-200 transition-all flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path stroke-linecap="round" d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>
+                احسب هدفي بدالي
+            </button>
+            <div class="grid grid-cols-[1fr_auto_auto] gap-x-2 gap-y-2 items-center">
+                <span></span>
+                <span class="text-[11px] font-bold text-slate-500 text-center w-[4.6rem]">حد أدنى</span>
+                <span class="text-[11px] font-bold text-slate-500 text-center w-[4.6rem]">حد أقصى</span>
+                <span class="text-xs font-bold text-slate-700">السعرات</span>
+                <input id="gKcalMin" type="text" inputmode="numeric" aria-label="السعرات حد أدنى" class="w-[4.6rem] rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-sm text-center focus:outline-none focus:border-emerald-400">
+                <input id="gKcalMax" type="text" inputmode="numeric" aria-label="السعرات حد أقصى" class="w-[4.6rem] rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-sm text-center focus:outline-none focus:border-emerald-400">
+                <span class="text-xs font-bold text-slate-700">بروتين (جم)</span>
+                <input id="gProteinMin" type="text" inputmode="numeric" aria-label="بروتين حد أدنى" placeholder="150" class="w-[4.6rem] rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-sm text-center placeholder:text-slate-300 focus:outline-none focus:border-emerald-400">
+                <input id="gProteinMax" type="text" inputmode="numeric" aria-label="بروتين حد أقصى" placeholder="180" class="w-[4.6rem] rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-sm text-center placeholder:text-slate-300 focus:outline-none focus:border-emerald-400">
+                <span class="text-xs font-bold text-slate-700">كارب (جم) <span class="font-semibold text-slate-400 text-[10px]">اختياري</span></span>
+                <input id="gCarbsMin" type="text" inputmode="numeric" aria-label="كارب حد أدنى" class="w-[4.6rem] rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-sm text-center focus:outline-none focus:border-emerald-400">
+                <input id="gCarbsMax" type="text" inputmode="numeric" aria-label="كارب حد أقصى" class="w-[4.6rem] rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-sm text-center focus:outline-none focus:border-emerald-400">
+                <span class="text-xs font-bold text-slate-700">دهون (جم) <span class="font-semibold text-slate-400 text-[10px]">اختياري</span></span>
+                <input id="gFatMin" type="text" inputmode="numeric" aria-label="دهون حد أدنى" class="w-[4.6rem] rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-sm text-center focus:outline-none focus:border-emerald-400">
+                <input id="gFatMax" type="text" inputmode="numeric" aria-label="دهون حد أقصى" class="w-[4.6rem] rounded-xl border border-slate-200 bg-slate-50 px-2 py-2.5 text-sm text-center focus:outline-none focus:border-emerald-400">
             </div>
             <p id="targetsError" class="hidden text-xs font-bold text-rose-600 mt-2"></p>
             <div class="grid grid-cols-2 gap-3 mt-5">
                 <button id="targetsSaveBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition-all">حفظ</button>
                 <button id="targetsCancelBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">إلغاء</button>
             </div>
+        </div>
+    </div>
+
+    <!-- نافذة حاسبة الهدف -->
+    <div id="calcModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl w-full max-w-sm p-5 shadow-2xl my-auto">
+            <h3 class="text-lg font-extrabold text-slate-900 mb-1 text-center">احسب هدفك</h3>
+            <p class="text-xs text-slate-500 mb-3 text-center leading-relaxed">اكتب بياناتك ونقترحلك هدف يومي. تقدر تعدّل الاقتراح قبل ما تحفظه.</p>
+            <div class="grid grid-cols-2 gap-2">
+                <label class="text-[11px] font-bold text-slate-500">السن (سنة)<input id="cAge" type="text" inputmode="numeric" class="mt-0.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-center focus:outline-none focus:border-emerald-400"></label>
+                <label class="text-[11px] font-bold text-slate-500">الطول (سم)<input id="cHeight" type="text" inputmode="decimal" class="mt-0.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-center focus:outline-none focus:border-emerald-400"></label>
+                <label class="text-[11px] font-bold text-slate-500">الوزن (كجم)<input id="cWeight" type="text" inputmode="decimal" class="mt-0.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-center focus:outline-none focus:border-emerald-400"></label>
+                <div class="text-[11px] font-bold text-slate-500">النوع
+                    <div class="mt-0.5 grid grid-cols-2 gap-1" id="cSex">
+                        <button type="button" data-sex="male" class="sex-chip py-2.5 rounded-xl text-sm font-bold border">راجل</button>
+                        <button type="button" data-sex="female" class="sex-chip py-2.5 rounded-xl text-sm font-bold border">ست</button>
+                    </div>
+                </div>
+            </div>
+            <label class="block text-[11px] font-bold text-slate-500 mt-2">مستوى الحركة<select id="cActivity" class="mt-0.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-400"></select></label>
+            <label class="block text-[11px] font-bold text-slate-500 mt-2">هدفك<select id="cGoal" class="mt-0.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm focus:outline-none focus:border-emerald-400"></select></label>
+            <div id="cRateBox" class="mt-2">
+                <p class="text-[11px] font-bold text-slate-500 mb-1">سرعة التغيير</p>
+                <div class="grid grid-cols-3 gap-1" id="cRate"></div>
+            </div>
+            <button id="calcSuggestBtn" type="button" class="w-full mt-3 py-3 px-4 rounded-2xl font-bold text-white bg-slate-900 hover:bg-slate-700 transition-all">اقترح الهدف</button>
+            <p id="calcError" class="hidden text-xs font-bold text-rose-600 mt-2"></p>
+            <div id="calcResult" class="hidden mt-3 flex-col gap-2">
+                <div class="bg-emerald-50/60 border border-emerald-100 rounded-2xl p-3">
+                    <div class="grid grid-cols-[1fr_auto_auto] gap-x-2 gap-y-2 items-center">
+                        <span></span>
+                        <span class="text-[11px] font-bold text-slate-500 text-center w-[4.6rem]">حد أدنى</span>
+                        <span class="text-[11px] font-bold text-slate-500 text-center w-[4.6rem]">حد أقصى</span>
+                        <span class="text-xs font-bold text-slate-700">السعرات</span>
+                        <input id="sKcalMin" type="text" inputmode="numeric" aria-label="السعرات المقترحة حد أدنى" class="w-[4.6rem] rounded-xl border border-slate-200 bg-white px-2 py-2 text-sm text-center">
+                        <input id="sKcalMax" type="text" inputmode="numeric" aria-label="السعرات المقترحة حد أقصى" class="w-[4.6rem] rounded-xl border border-slate-200 bg-white px-2 py-2 text-sm text-center">
+                        <span class="text-xs font-bold text-slate-700">بروتين (جم)</span>
+                        <input id="sProteinMin" type="text" inputmode="numeric" aria-label="البروتين المقترح حد أدنى" class="w-[4.6rem] rounded-xl border border-slate-200 bg-white px-2 py-2 text-sm text-center">
+                        <input id="sProteinMax" type="text" inputmode="numeric" aria-label="البروتين المقترح حد أقصى" class="w-[4.6rem] rounded-xl border border-slate-200 bg-white px-2 py-2 text-sm text-center">
+                        <span class="text-xs font-bold text-slate-700">كارب (جم)</span>
+                        <input id="sCarbsMin" type="text" inputmode="numeric" aria-label="الكارب المقترح حد أدنى" class="w-[4.6rem] rounded-xl border border-slate-200 bg-white px-2 py-2 text-sm text-center">
+                        <input id="sCarbsMax" type="text" inputmode="numeric" aria-label="الكارب المقترح حد أقصى" class="w-[4.6rem] rounded-xl border border-slate-200 bg-white px-2 py-2 text-sm text-center">
+                        <span class="text-xs font-bold text-slate-700">دهون (جم)</span>
+                        <input id="sFatMin" type="text" inputmode="numeric" aria-label="الدهون المقترحة حد أدنى" class="w-[4.6rem] rounded-xl border border-slate-200 bg-white px-2 py-2 text-sm text-center">
+                        <input id="sFatMax" type="text" inputmode="numeric" aria-label="الدهون المقترحة حد أقصى" class="w-[4.6rem] rounded-xl border border-slate-200 bg-white px-2 py-2 text-sm text-center">
+                    </div>
+                </div>
+                <p id="calcBasis" class="text-[11px] text-slate-500 leading-relaxed px-1"></p>
+                <button id="calcUseBtn" type="button" class="w-full py-3 px-4 rounded-2xl font-bold text-white bg-emerald-800 hover:bg-emerald-900 transition-all">احفظه كهدف</button>
+            </div>
+            <button id="calcCloseBtn" type="button" class="w-full mt-2 py-3 px-4 rounded-2xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all">رجوع</button>
         </div>
     </div>
 
@@ -385,11 +478,12 @@
             const SETTINGS_KEY = 'akly-preview:settings_v1';
             const VIEW_KEY = 'akly-preview:view';
             const TYPE_LABEL = {}; C.MEAL_TYPES.forEach((t) => { TYPE_LABEL[t.key] = t.label; });
-            const SOURCE_LABEL = { seed: 'أساسي', user: 'إنت', ai: 'تقدير', label: 'من العلبة' };
+            const SOURCE_LABEL = { seed: 'أساسي', user: 'إنت', ai: 'تقدير', label: 'من العلبة', chat: 'من شاتك' };
             const $ = (id) => document.getElementById(id);
 
             let meals = [];
             let foods = [];
+            let seedsToPush = [];
             let settings = { targets: {} };
             let view = 'day';
             let selDate = today();
@@ -433,11 +527,19 @@
                     const f = raw ? JSON.parse(raw) : null;
                     foods = Array.isArray(f) ? f.filter((x) => x && x.id && x.name) : C.SEED_FOODS.map((x) => Object.assign({}, x));
                 } catch (e) { foods = C.SEED_FOODS.map((x) => Object.assign({}, x)); }
+                // أكلات «من شاتك» الجديدة تتضاف للقاموس القديم، واللي اتغيرت قيمها تتحدّث لو ما اتعدلتش
+                const seeded = C.ensureSeeds(foods, new Set(settings.removedSeeds || []));
+                foods = seeded;
+                seedsToPush = seeded.addedSeeds || [];
                 try {
                     const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
                     settings = Object.assign({ targets: {} }, s && typeof s === 'object' ? s : {});
                     if (!settings.targets || typeof settings.targets !== 'object') settings.targets = {};
                 } catch (e) { settings = { targets: {} }; }
+                // الأهداف القديمة (رقم واحد) بتبقى مدى (الحد الأدنى = الأقصى)، ولو مفيش أهداف خالص نحط أهداف شات جروك
+                settings.targets = C.normalizeTargets(settings.targets);
+                if (!settings.targetsSet && !Object.keys(settings.targets).length) settings.targets = C.normalizeTargets(C.DEFAULT_TARGETS);
+                if (!settings.profile || typeof settings.profile !== 'object') settings.profile = Object.assign({}, C.DEFAULT_PROFILE);
                 try { const v = localStorage.getItem(VIEW_KEY); if (['day', 'week', 'dict'].indexOf(v) !== -1) view = v; } catch (e) {}
             }
             function saveMeals() { try { localStorage.setItem(MEALS_KEY, JSON.stringify(meals)); } catch (e) { showToast('مفيش مساحة كفاية للحفظ على الجهاز'); } }
@@ -463,25 +565,34 @@
             }
             function bar(label, value, target, unit, color, id) {
                 const p = C.progress(value, target);
-                const valTxt = fmt(value, unit === 'سعرة' ? 0 : 1);
+                const d = unit === 'سعرة' ? 0 : 1;
+                const valTxt = fmt(value, d);
                 if (!p) {
                     return '<div class="flex items-center justify-between text-sm" id="' + id + '"><span class="font-bold text-slate-600">' + label + '</span><span class="font-extrabold text-slate-800" data-val>' + valTxt + ' <span class="text-xs font-semibold text-slate-400">' + unit + '</span></span></div>';
                 }
                 const pct = Math.min(100, Math.max(0, p.pct));
-                const rest = p.over ? '<span class="text-rose-600">زيادة ' + fmt(-p.remaining) + '</span>' : 'باقي ' + fmt(p.remaining);
-                return '<div id="' + id + '"><div class="flex items-center justify-between text-sm mb-1"><span class="font-bold text-slate-600">' + label + '</span>' +
-                    '<span class="font-extrabold text-slate-800"><span data-val>' + valTxt + '</span> <span class="text-xs font-semibold text-slate-400">من ' + fmt(target) + ' ' + unit + '</span></span></div>' +
-                    '<div class="h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="bar h-full rounded-full ' + (p.over ? 'bg-rose-400' : color) + '" style="width:' + pct + '%"></div></div>' +
-                    '<p class="text-[11px] font-semibold text-slate-400 mt-0.5">' + rest + ' ' + unit + ' • ' + p.pct + '%</p></div>';
+                const goalTxt = p.single ? 'من ' + fmt(p.max) + ' ' + unit : 'الهدف ' + fmt(p.min) + '–' + fmt(p.max) + ' ' + unit;
+                let status, barColor = color;
+                if (p.status === 'under') status = '<span>باقي ' + fmt(p.remaining, d) + ' ' + unit + ' للحد الأدنى</span>';
+                else if (p.status === 'ok') status = '<span class="text-emerald-700 font-extrabold">' + (p.single ? 'وصلت للهدف ✓' : 'جوه المدى ✓') + '</span>' + (p.max > value && !p.single ? ' • لسه ' + fmt(p.max - value, d) + ' ' + unit + ' للحد الأقصى' : '');
+                else status = '<span class="text-rose-600 font-extrabold">عدّيت الحد الأقصى بـ ' + fmt(p.over, d) + ' ' + unit + '</span>';
+                if (p.status === 'over') barColor = 'bg-rose-400';
+                else if (p.status === 'ok') barColor = 'bg-emerald-500';
+                // علامة الحد الأدنى على الشريط لو فيه مدى
+                const minMark = !p.single && p.max > 0 ? '<div class="absolute top-0 bottom-0 w-0.5 bg-slate-500/70" style="right:' + Math.min(100, Math.round(p.min / p.max * 100)) + '%" title="الحد الأدنى"></div>' : '';
+                return '<div id="' + id + '" data-status="' + p.status + '"><div class="flex items-center justify-between text-sm mb-1"><span class="font-bold text-slate-600">' + label + '</span>' +
+                    '<span class="font-extrabold text-slate-800"><span data-val>' + valTxt + '</span> <span class="text-xs font-semibold text-slate-400">' + goalTxt + '</span></span></div>' +
+                    '<div class="relative h-2.5 bg-slate-100 rounded-full overflow-hidden"><div class="bar h-full rounded-full ' + barColor + '" style="width:' + pct + '%"></div>' + minMark + '</div>' +
+                    '<p class="text-[11px] font-semibold text-slate-400 mt-0.5">' + status + '</p></div>';
             }
             function renderTotals() {
                 const t = C.dayTotals(meals, selDate);
                 const g = settings.targets || {};
-                const hasTargets = Number(g.kcal) > 0 || Number(g.protein) > 0;
+                const hasTargets = !!(C.normalizeTarget(g.kcal) || C.normalizeTarget(g.protein));
                 let html = '<div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-xs">';
                 const kp = C.progress(t.kcal, g.kcal);
                 html += '<div class="flex items-end justify-between mb-3"><div><p class="text-xs font-bold text-slate-400">سعرات اليوم</p><p class="text-4xl font-black text-emerald-900 leading-tight" id="dayKcal">' + fmt(t.kcal) + '</p></div>' +
-                    (kp ? '<div class="text-left"><p class="text-xs font-bold text-slate-400">الهدف</p><p class="text-lg font-extrabold text-slate-700">' + fmt(g.kcal) + '</p></div>' : '') + '</div>';
+                    (kp ? '<div class="text-left"><p class="text-xs font-bold text-slate-400">الهدف</p><p class="text-lg font-extrabold text-slate-700">' + (kp.single ? fmt(kp.max) : fmt(kp.min) + '–' + fmt(kp.max)) + '</p></div>' : '') + '</div>';
                 html += '<div class="flex flex-col gap-3">';
                 if (kp) html += bar('السعرات', t.kcal, g.kcal, 'سعرة', 'bg-emerald-500', 'pKcal');
                 html += bar('بروتين', t.protein, g.protein, 'جم', 'bg-sky-500', 'pProtein');
@@ -529,28 +640,44 @@
                 renderTotals();
                 renderMeals();
             }
+            function daysWord(n) { return n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : (n >= 3 && n <= 10 ? n + ' أيام' : n + ' يوم'); }
             function renderWeek() {
                 const days = C.weekDays(weekEnd);
                 $('weekLabel').textContent = dayName(days[0], { day: 'numeric', month: 'short' }) + ' – ' + dayName(days[6], { day: 'numeric', month: 'short' });
                 $('weekNext').disabled = weekEnd >= today();
                 $('weekNext').classList.toggle('opacity-30', weekEnd >= today());
-                const g = settings.targets || {};
+                const g = C.normalizeTargets(settings.targets || {});
                 const rows = days.map((d) => ({ d: d, t: C.dayTotals(meals, d), n: meals.filter((m) => m.date === d).length }));
                 const logged = rows.filter((r) => r.n > 0);
-                const max = Math.max(Number(g.kcal) || 0, ...rows.map((r) => r.t.kcal), 1);
+                const kt = g.kcal || null, pt = g.protein || null;
+                const max = Math.max(kt ? kt.max : 0, ...rows.map((r) => r.t.kcal), 1);
                 const avg = logged.length ? C.totals(logged.map((r) => r.t)) : null;
+                // كام يوم اتحقق فيه الهدف (من الأيام اللي فيها أكل متسجل)
+                const hit = (key) => logged.filter((r) => { const p = C.progress(r.t[key], g[key]); return p && p.status === 'ok'; }).length;
+                const chips = [['البروتين', 'protein'], ['السعرات', 'kcal'], ['الكارب', 'carbs'], ['الدهون', 'fat']].filter(([, k]) => g[k] && logged.length).map(([l, k]) =>
+                    '<span class="inline-block text-[11px] font-bold text-emerald-900 bg-emerald-50 rounded-lg px-2 py-1" data-week-hit="' + k + '">' + l + ': الهدف اتحقق في ' + hit(k) + ' من ' + logged.length + ' ' + (logged.length <= 2 || logged.length > 10 ? 'يوم' : 'أيام') + '</span>').join(' ');
                 $('weekAvg').innerHTML = '<div class="grid grid-cols-2 gap-2">' +
-                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط السعرات</p><p class="text-2xl font-black text-emerald-900" id="weekAvgKcal">' + (avg ? fmt(avg.kcal / logged.length) : '—') + '</p>' + (Number(g.kcal) > 0 ? '<p class="text-[11px] text-slate-400">الهدف ' + fmt(g.kcal) + '</p>' : '') + '</div>' +
-                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط البروتين</p><p class="text-2xl font-black text-sky-700" id="weekAvgProtein">' + (avg ? fmt(avg.protein / logged.length, 1) : '—') + '</p>' + (Number(g.protein) > 0 ? '<p class="text-[11px] text-slate-400">الهدف ' + fmt(g.protein) + ' جم</p>' : '') + '</div></div>' +
-                    '<p class="text-[11px] text-slate-400 mt-1.5 px-1">' + (logged.length ? 'المتوسط من ' + (logged.length === 1 ? 'يوم واحد' : logged.length === 2 ? 'يومين' : logged.length + ' أيام') + ' فيهم أكل متسجل' : 'مفيش أكل متسجل في الأسبوع ده') + '</p>';
+                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط السعرات</p><p class="text-2xl font-black text-emerald-900" id="weekAvgKcal">' + (avg ? fmt(avg.kcal / logged.length) : '—') + '</p>' + (kt ? '<p class="text-[11px] text-slate-400">الهدف ' + (kt.single ? fmt(kt.max) : fmt(kt.min) + '–' + fmt(kt.max)) + '</p>' : '') + '</div>' +
+                    '<div class="bg-white border border-slate-200 rounded-2xl p-3"><p class="text-[11px] font-bold text-slate-400">متوسط البروتين</p><p class="text-2xl font-black text-sky-700" id="weekAvgProtein">' + (avg ? fmt(avg.protein / logged.length, 1) : '—') + '</p>' + (pt ? '<p class="text-[11px] text-slate-400">الهدف ' + (pt.single ? fmt(pt.max) : fmt(pt.min) + '–' + fmt(pt.max)) + ' جم</p>' : '') + '</div></div>' +
+                    (chips ? '<div class="flex flex-wrap gap-1.5 mt-2" id="weekHits">' + chips + '</div>' : '') +
+                    '<p class="text-[11px] text-slate-400 mt-1.5 px-1">' + (logged.length ? 'المتوسط من ' + daysWord(logged.length) + ' فيهم أكل متسجل' : 'مفيش أكل متسجل في الأسبوع ده') + '</p>';
                 $('weekList').innerHTML = rows.map((r) => {
                     const w = Math.round(r.t.kcal / max * 100);
-                    const over = Number(g.kcal) > 0 && r.t.kcal > Number(g.kcal);
-                    const tl = Number(g.kcal) > 0 ? '<div class="absolute top-0 bottom-0 w-0.5 bg-slate-400/60" style="right:' + Math.round(Number(g.kcal) / max * 100) + '%"></div>' : '';
+                    const kp = kt && r.n ? C.progress(r.t.kcal, kt) : null;
+                    const pp = pt && r.n ? C.progress(r.t.protein, pt) : null;
+                    const over = kp && kp.status === 'over';
+                    let marks = '';
+                    if (kt) {
+                        const pos = (x) => Math.min(100, Math.round(x / max * 100));
+                        marks = '<div class="absolute top-0 bottom-0 w-0.5 bg-slate-400/60" style="right:' + pos(kt.max) + '%"></div>' +
+                            (kt.single ? '' : '<div class="absolute top-0 bottom-0 w-0.5 bg-slate-300" style="right:' + pos(kt.min) + '%"></div>');
+                    }
+                    const tag = (p, label) => !p ? '' : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ' + (p.status === 'ok' ? 'text-emerald-800 bg-emerald-50' : p.status === 'over' ? 'text-rose-600 bg-rose-50' : 'text-amber-700 bg-amber-50') + '">' + label + ' ' + (p.status === 'ok' ? '✓' : p.status === 'over' ? 'زيادة' : 'ناقص') + '</span>';
                     return '<button type="button" data-week-day="' + r.d + '" class="week-row w-full text-right rounded-2xl px-2 py-2 hover:bg-slate-50">' +
                         '<div class="flex items-center justify-between text-xs mb-1"><span class="font-bold ' + (r.d === today() ? 'text-emerald-800' : 'text-slate-600') + '">' + dayName(r.d, { weekday: 'long', day: 'numeric' }) + '</span>' +
                         '<span class="font-bold text-slate-500">' + (r.n ? fmt(r.t.kcal) + ' سعرة • ' + fmt(r.t.protein, 1) + ' جم بروتين' : '—') + '</span></div>' +
-                        '<div class="relative h-3 bg-slate-100 rounded-full overflow-hidden"><div class="bar h-full rounded-full ' + (over ? 'bg-rose-400' : 'bg-emerald-500') + '" style="width:' + w + '%"></div>' + tl + '</div></button>';
+                        '<div class="relative h-3 bg-slate-100 rounded-full overflow-hidden"><div class="bar h-full rounded-full ' + (over ? 'bg-rose-400' : 'bg-emerald-500') + '" style="width:' + w + '%"></div>' + marks + '</div>' +
+                        (r.n && (kp || pp) ? '<div class="flex gap-1 mt-1">' + tag(kp, 'السعرات') + tag(pp, 'البروتين') + '</div>' : '') + '</button>';
                 }).join('');
             }
             function foodMatchesSearch(f, q) {
@@ -641,7 +768,7 @@
             function rowBadge(r) {
                 if (r.fromAi) return '<span class="text-[10px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-md">تقدير</span>';
                 if (!r.foodId && !r.per100) return '<span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-md">مش في القاموس</span>';
-                if (!(r.grams > 0) && !(r.kcal > 0)) return '<span class="text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded-md">حدد الكمية</span>';
+                if (!(r.grams > 0) && !(r.kcal > 0) && !r.zeroOk) return '<span class="text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded-md">حدد الكمية</span>';
                 return '';
             }
             const inputCls = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 text-sm text-center text-slate-800 focus:outline-none focus:border-emerald-400 focus:bg-white';
@@ -835,22 +962,43 @@
             }
 
             /* ---------- الهدف ---------- */
+            const TARGET_FIELDS = [['kcal', 'Kcal', 10000], ['protein', 'Protein', 1000], ['carbs', 'Carbs', 2000], ['fat', 'Fat', 1000]];
+            function fillTargetInputs(g) {
+                g = C.normalizeTargets(g || {});
+                TARGET_FIELDS.forEach(([k, K]) => {
+                    const t = g[k];
+                    $('g' + K + 'Min').value = t ? String(t.min) : '';
+                    $('g' + K + 'Max').value = t ? String(t.max) : '';
+                });
+            }
             function openTargets() {
-                const g = settings.targets || {};
-                $('gKcal').value = g.kcal || ''; $('gProtein').value = g.protein || ''; $('gCarbs').value = g.carbs || ''; $('gFat').value = g.fat || '';
+                fillTargetInputs(settings.targets);
                 $('targetsError').classList.add('hidden');
                 $('targetsModal').classList.remove('hidden'); $('targetsModal').classList.add('flex');
             }
             function closeTargets() { $('targetsModal').classList.add('hidden'); $('targetsModal').classList.remove('flex'); }
             function saveTargets() {
-                const read = (id, max) => { const v = $(id).value.trim(); if (!v) return 0; const n = parseNum(v); return n != null && n >= 0 && n <= max ? Math.round(n) : NaN; };
-                const t = { kcal: read('gKcal', 10000), protein: read('gProtein', 1000), carbs: read('gCarbs', 2000), fat: read('gFat', 1000) };
-                if (Object.values(t).some((x) => isNaN(x))) { $('targetsError').textContent = 'اكتب أرقام بس.'; $('targetsError').classList.remove('hidden'); return; }
+                const err = $('targetsError');
+                const t = {};
+                for (const [k, K, max] of TARGET_FIELDS) {
+                    const read = (id) => { const v = $(id).value.trim(); if (!v) return null; const n = parseNum(v); return n != null && !isNaN(n) && n >= 0 && n <= max ? Math.round(n) : NaN; };
+                    const lo = read('g' + K + 'Min'), hi = read('g' + K + 'Max');
+                    if (Number.isNaN(lo) || Number.isNaN(hi)) { err.textContent = 'اكتب أرقام بس.'; err.classList.remove('hidden'); return; }
+                    // خانة واحدة بس = هدف واحد
+                    const n = C.normalizeTarget({ min: lo, max: hi });
+                    if (n) t[k] = n;
+                }
                 settings.targets = t;
+                settings.targetsSet = true;
                 saveSettings();
                 closeTargets();
                 renderAll();
                 showToast('اتحفظ هدفك');
+            }
+            function targetText(t, unit) {
+                const n = C.normalizeTarget(t);
+                if (!n) return '';
+                return n.min === n.max ? fmt(n.min) + ' ' + unit : 'من ' + fmt(n.min) + ' لـ ' + fmt(n.max) + ' ' + unit;
             }
 
             /* ---------- علّم التطبيق أكلة ---------- */
@@ -892,6 +1040,8 @@
                 });
                 $('photoBox').classList.toggle('hidden', tab !== 'photo');
                 $('askBox').classList.toggle('hidden', tab !== 'ask');
+                $('recipeBox').classList.toggle('hidden', tab !== 'recipe');
+                $('recipeBox').classList.toggle('flex', tab === 'recipe');
                 teachMsg('');
                 if (tab === 'manual') {
                     if ($('teachForm').classList.contains('hidden')) fillTeachForm({ name: $('askInput').value.trim() });
@@ -903,14 +1053,307 @@
             function openTeach(food) {
                 teach = { tab: 'manual', editId: food ? food.id : null, source: food ? food.source : 'user', basis: '100' };
                 $('teachTitle').textContent = food ? 'تعديل أكلة' : 'علّم التطبيق أكلة';
-                $('teachTabs').classList.toggle('hidden', !!food);
+                // الأكلة اللي ليها مكونات تتفتح في «من المكونات» علشان تتعدل وتتحسب تاني
+                const isRecipe = !!(food && Array.isArray(food.recipe) && food.recipe.length);
+                $('teachTabs').classList.toggle('hidden', !!food && !isRecipe);
                 $('askInput').value = '';
                 $('photoPreview').classList.add('hidden');
-                if (food) { fillTeachForm(food); setTeachTab('manual'); }
+                resetRecipe();
+                if (isRecipe) { showTeachForm(false); setTeachTab('recipe'); loadRecipeFromFood(food); }
+                else if (food) { fillTeachForm(food); setTeachTab('manual'); }
                 else { showTeachForm(false); setTeachTab('photo'); }
                 showScreen('teachView');
             }
             function closeTeach() { teach = null; showScreen('main'); renderAll(); }
+            /* ---------- حاسبة الهدف ---------- */
+            let calcProfile = null;
+            function renderCalcChoices() {
+                const p = calcProfile;
+                $('cActivity').innerHTML = C.ACTIVITY.map((a) => '<option value="' + a.key + '"' + (a.key === p.activity ? ' selected' : '') + '>' + escapeHTML(a.label) + '</option>').join('');
+                $('cGoal').innerHTML = C.GOALS.map((g) => '<option value="' + g.key + '"' + (g.key === p.goal ? ' selected' : '') + '>' + escapeHTML(g.label) + '</option>').join('');
+                $('cRate').innerHTML = C.RATES.map((r) => '<button type="button" data-rate="' + r.key + '" class="rate-chip py-2 rounded-xl text-xs font-bold border ' + (r.key === p.rate ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-slate-600 border-slate-200') + '">' + r.label + '</button>').join('');
+                $('cRateBox').classList.toggle('hidden', p.goal === 'maintain');
+                document.querySelectorAll('.sex-chip').forEach((b) => {
+                    const on = b.dataset.sex === p.sex;
+                    b.className = 'sex-chip py-2.5 rounded-xl text-sm font-bold border ' + (on ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-slate-600 border-slate-200');
+                });
+            }
+            function openCalc() {
+                calcProfile = Object.assign({}, C.DEFAULT_PROFILE, settings.profile || {});
+                $('cAge').value = calcProfile.age ? String(calcProfile.age) : '';
+                $('cHeight').value = calcProfile.height ? String(calcProfile.height) : '';
+                $('cWeight').value = calcProfile.weight ? String(calcProfile.weight) : '';
+                $('calcError').classList.add('hidden');
+                $('calcResult').classList.add('hidden'); $('calcResult').classList.remove('flex');
+                renderCalcChoices();
+                $('calcModal').classList.remove('hidden'); $('calcModal').classList.add('flex');
+            }
+            function closeCalc() { $('calcModal').classList.add('hidden'); $('calcModal').classList.remove('flex'); calcProfile = null; }
+            function readCalcProfile() {
+                const num = (id) => { const v = $(id).value.trim(); if (!v) return null; const n = parseNum(v); return n != null && !isNaN(n) ? n : NaN; };
+                const p = Object.assign({}, calcProfile, { age: num('cAge'), height: num('cHeight'), weight: num('cWeight'), activity: $('cActivity').value, goal: $('cGoal').value });
+                return p;
+            }
+            function suggestCalc() {
+                const err = $('calcError');
+                err.classList.add('hidden');
+                const p = readCalcProfile();
+                const missing = [];
+                if (!(p.age >= 14 && p.age <= 90)) missing.push('السن');
+                if (!(p.height >= 120 && p.height <= 230)) missing.push('الطول');
+                if (!(p.weight >= 35 && p.weight <= 250)) missing.push('الوزن');
+                if (p.sex !== 'male' && p.sex !== 'female') missing.push('النوع');
+                // نحفظ اللي اتكتب حتى لو ناقص
+                settings.profile = { age: p.age > 0 ? p.age : null, sex: p.sex || '', height: p.height > 0 ? p.height : null, weight: p.weight > 0 ? p.weight : null, activity: p.activity, goal: p.goal, rate: p.rate };
+                saveSettings();
+                calcProfile = Object.assign({}, p);
+                if (missing.length) { err.textContent = 'محتاجين ' + missing.join(' و') + ' علشان نحسب.'; err.classList.remove('hidden'); return; }
+                const s = C.suggestTargets(p);
+                if (!s) return;
+                [['kcal', 'Kcal'], ['protein', 'Protein'], ['carbs', 'Carbs'], ['fat', 'Fat']].forEach(([k, K]) => {
+                    $('s' + K + 'Min').value = String(s.targets[k].min);
+                    $('s' + K + 'Max').value = String(s.targets[k].max);
+                });
+                $('calcBasis').textContent = s.basis.note + ' (احتياج الجسم الأساسي ' + fmt(s.basis.bmr) + ' سعرة، ومع الحركة ' + fmt(s.basis.tdee) + ' سعرة.)';
+                $('calcResult').classList.remove('hidden'); $('calcResult').classList.add('flex');
+            }
+            function useCalcSuggestion() {
+                const t = {};
+                for (const [k, K, max] of TARGET_FIELDS) {
+                    const read = (id) => { const v = $(id).value.trim(); if (!v) return null; const n = parseNum(v); return n != null && !isNaN(n) && n >= 0 && n <= max ? Math.round(n) : NaN; };
+                    const lo = read('s' + K + 'Min'), hi = read('s' + K + 'Max');
+                    if (Number.isNaN(lo) || Number.isNaN(hi)) { $('calcError').textContent = 'اكتب أرقام بس.'; $('calcError').classList.remove('hidden'); return; }
+                    const n = C.normalizeTarget({ min: lo, max: hi });
+                    if (n) t[k] = n;
+                }
+                settings.targets = t;
+                settings.targetsSet = true;
+                saveSettings();
+                closeCalc();
+                closeTargets();
+                renderAll();
+                showToast('اتحفظ هدفك');
+            }
+
+            /* ---------- من المكونات (أكلة بتعملها بنفسك) ---------- */
+            let recipe = null; // { rows: [], editId }
+            function recipeMsg(text, tone) {
+                const el = $('recipeMsg');
+                if (!text) { el.classList.add('hidden'); return; }
+                el.innerHTML = text;
+                el.className = 'text-xs font-bold leading-relaxed rounded-2xl px-3 py-2.5 ' + (tone === 'ok' ? 'text-emerald-800 bg-emerald-50' : 'text-amber-800 bg-amber-50');
+            }
+            function resetRecipe() {
+                recipe = { rows: [], editId: null, dirty: false, savedPer100: null };
+                $('rName').value = ''; $('recipeText').value = ''; $('recipeFinal').value = '';
+                recipeMsg('');
+                $('recipeError').classList.add('hidden');
+                renderRecipe();
+            }
+            function recipeRowFromSaved(it) {
+                const r = { raw: it.name, name: it.name, foodId: it.foodId || null, qty: it.qty == null ? null : it.qty, unit: it.unit || 'جم', grams: Number(it.grams) || 0,
+                    unitName: it.unit && it.unit !== 'جم' ? it.unit : '', unitGrams: Number(it.unitGrams) || 0, per100: null,
+                    kcal: Number(it.kcal) || 0, protein: Number(it.protein) || 0, carbs: Number(it.carbs) || 0, fat: Number(it.fat) || 0 };
+                // لو الوحدة مش جرام ومفيش وزن للوحدة، نحسبها من الجرامات المحفوظة
+                if (r.unit !== 'جم' && !(r.unitGrams > 0) && r.qty > 0 && r.grams > 0) r.unitGrams = r.grams / r.qty;
+                const food = r.foodId ? foods.find((f) => f.id === r.foodId) : null;
+                if (r.grams > 0) {
+                    r.per100 = { kcal: r.kcal * 100 / r.grams, protein: r.protein * 100 / r.grams, carbs: r.carbs * 100 / r.grams, fat: r.fat * 100 / r.grams };
+                }
+                if (food && r.unit !== 'جم') { r.unitName = r.unitName || food.unitName || ''; }
+                return r;
+            }
+            function loadRecipeFromFood(food) {
+                recipe.editId = food.id;
+                recipe.dirty = false;
+                recipe.savedPer100 = { kcal: food.kcal, protein: food.protein, carbs: food.carbs, fat: food.fat };
+                recipe.rows = (food.recipe || []).map(recipeRowFromSaved);
+                $('rName').value = food.name;
+                $('recipeText').value = food.recipeText || '';
+                $('recipeFinal').value = food.recipeFinalEntered && food.recipeFinalGrams > 0 ? String(food.recipeFinalGrams) : '';
+                renderRecipe();
+            }
+            function recipeFinalValue() {
+                const v = $('recipeFinal').value.trim();
+                if (!v) return 0;
+                const n = parseNum(v);
+                return n != null && n > 0 && n <= 20000 ? n : NaN;
+            }
+            function renderRecipeList() {
+                const rows = recipe ? recipe.rows : [];
+                $('recipeList').innerHTML = rows.map((r, i) => {
+                    const qty = r.qty == null || r.qty === '' ? '' : String(C.round(r.qty, 2));
+                    const v = (k) => String(k === 'kcal' ? Math.round(r[k] || 0) : C.round(r[k] || 0, 1));
+                    return '<div class="recipe-row bg-white border ' + (!(r.grams > 0) && !(r.kcal > 0) && !r.zeroOk ? 'border-rose-200' : 'border-slate-200') + ' rounded-2xl p-3" data-rrow="' + i + '">' +
+                        '<div class="flex items-center gap-2 mb-2"><input data-f="name" value="' + escapeHTML(r.name) + '" placeholder="اسم المكوّن" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-400 focus:bg-white">' +
+                        '<span data-badge>' + rowBadge(r) + '</span><button type="button" data-rremove="' + i + '" class="shrink-0 w-8 h-8 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-lg font-bold" aria-label="شيل المكوّن">×</button></div>' +
+                        '<div class="grid grid-cols-2 gap-2 mb-2"><label class="text-[11px] font-bold text-slate-500">الكمية<input data-f="qty" inputmode="decimal" value="' + qty + '" class="mt-0.5 ' + inputCls + '"></label>' +
+                        '<label class="text-[11px] font-bold text-slate-500">الوحدة<select data-f="unit" class="mt-0.5 ' + inputCls + '">' + unitOptions(r).map((u) => '<option' + (u === r.unit ? ' selected' : '') + '>' + escapeHTML(u) + '</option>').join('') + '</select></label></div>' +
+                        '<div class="grid grid-cols-4 gap-1.5">' +
+                        [['kcal', 'سعرات'], ['protein', 'بروتين'], ['carbs', 'كارب'], ['fat', 'دهون']].map(([k, l]) => '<label class="text-[10px] font-bold text-slate-500">' + l + '<input data-f="' + k + '" inputmode="decimal" value="' + v(k) + '" class="mt-0.5 ' + inputCls + ' px-1"></label>').join('') +
+                        '</div><p data-grams class="text-[10px] text-slate-400 mt-1.5' + (r.grams > 0 && r.unit !== 'جم' ? '' : ' hidden') + '">= ' + fmt(r.grams, 1) + ' جم</p>' +
+                        (!(r.grams > 0) && (r.kcal > 0) ? '<p class="text-[10px] text-amber-700 mt-1">المكوّن ده مالوش وزن بالجرام، فقيمه محسوبة في الإجمالي بس مش داخلة في الوزن.</p>' : '') + '</div>';
+                }).join('');
+            }
+            function renderRecipeSummary() {
+                if (!recipe) return;
+                const fin = recipeFinalValue();
+                const res = C.recipePer100(recipe.rows, isNaN(fin) ? 0 : fin);
+                const noWeight = recipe.rows.filter((r) => !(r.grams > 0) && r.kcal > 0).map((r) => r.name);
+                $('recipeFinalHint').textContent = 'مجموع المكونات: ' + fmt(res.sumGrams, 1) + ' جم' + (fin > 0 && !isNaN(fin) ? ' • الحساب على الوزن اللي كتبته: ' + fmt(fin, 1) + ' جم' : ' • لو سيبتها فاضية هنحسب على مجموع المكونات');
+                const cell = (v, d) => fmt(v, d);
+                const line = (label, o, cls) => '<tr class="' + (cls || '') + '"><td class="py-1.5 px-2 text-xs font-extrabold text-slate-700 whitespace-nowrap">' + label + '</td>' +
+                    '<td class="py-1.5 px-2 text-center text-sm font-black text-emerald-900">' + cell(o.kcal, 1) + '</td><td class="py-1.5 px-2 text-center text-sm font-bold text-slate-700">' + cell(o.protein, 1) + '</td>' +
+                    '<td class="py-1.5 px-2 text-center text-sm font-bold text-slate-700">' + cell(o.carbs, 1) + '</td><td class="py-1.5 px-2 text-center text-sm font-bold text-slate-700">' + cell(o.fat, 1) + '</td></tr>';
+                $('recipeSummary').innerHTML = '<table class="w-full"><thead><tr class="text-[10px] font-bold text-slate-400"><th class="text-right px-2 pb-1"></th><th class="px-2 pb-1">سعرات</th><th class="px-2 pb-1">بروتين</th><th class="px-2 pb-1">كارب</th><th class="px-2 pb-1">دهون</th></tr></thead><tbody>' +
+                    line('الطبخة كلها (' + fmt(res.finalGrams, 1) + ' جم)', res.totals, 'border-t border-slate-100') +
+                    line('لكل 100 جم', res.per100, 'border-t border-slate-100 bg-emerald-50/60') +
+                    line('لكل 10 جم', res.per10, 'border-t border-slate-100') +
+                    line('لكل 1 جم', res.per1, 'border-t border-slate-100') +
+                    '</tbody></table>' +
+                    (noWeight.length ? '<p class="text-[11px] text-amber-700 mt-2">قيم «' + escapeHTML(noWeight.join('، ')) + '» داخلة في الإجمالي، بس وزنها مش معروف فمش داخل في الوزن.</p>' : '');
+                if (recipe.editId && recipe.savedPer100 && !recipe.dirty && !($('recipeFinal').value.trim()) && Math.abs(Number(recipe.savedPer100.kcal) - res.per100.kcal) > 1) {
+                    $('recipeSummary').innerHTML += '<p class="text-[11px] text-slate-600 mt-2 bg-slate-50 rounded-xl px-2 py-1.5">القيم المحفوظة للأكلة دي في القاموس: ' + fmt(recipe.savedPer100.kcal, 1) + ' سعرة • بروتين ' + fmt(recipe.savedPer100.protein, 1) + ' • كارب ' + fmt(recipe.savedPer100.carbs, 1) + ' • دهون ' + fmt(recipe.savedPer100.fat, 1) + ' لكل 100 جم. هتفضل زي ما هي لو ما عدّلتش المكونات.</p>';
+                }
+            }
+            function renderRecipe() {
+                const has = !!(recipe && recipe.rows.length);
+                $('recipeReviewBox').classList.toggle('hidden', !has);
+                $('recipeReviewBox').classList.toggle('flex', has);
+                renderRecipeList();
+                renderRecipeSummary();
+            }
+            function refreshRecipeRow(i) {
+                if (!recipe) return;
+                const card = document.querySelector('.recipe-row[data-rrow="' + i + '"]');
+                const r = recipe.rows[i];
+                if (card && r) {
+                    ['kcal', 'protein', 'carbs', 'fat'].forEach((k) => {
+                        const el = card.querySelector('[data-f="' + k + '"]');
+                        if (el && document.activeElement !== el) el.value = String(k === 'kcal' ? Math.round(r[k] || 0) : C.round(r[k] || 0, 1));
+                    });
+                    const b = card.querySelector('[data-badge]');
+                    if (b) b.innerHTML = rowBadge(r);
+                }
+                renderRecipeSummary();
+            }
+            function onRecipeInput(e) {
+                const el = e.target;
+                if (recipe) recipe.dirty = true;
+                const card = el.closest('.recipe-row');
+                if (!card || !recipe) return;
+                const i = Number(card.dataset.rrow);
+                const r = recipe.rows[i];
+                const f = el.dataset.f;
+                if (!r || !f) return;
+                if (f === 'name') { r.name = el.value; return; }
+                if (f === 'qty') {
+                    const n = parseNum(el.value); r.qty = n;
+                    if (!(r.grams > 0) && !r.per100) { renderRecipeSummary(); return; } // قيم ثابتة من غير وزن
+                    const before = r.grams;
+                    C.recompute(r);
+                    if (!(r.grams > 0) && before > 0 && !r.per100) { /* */ }
+                    refreshRecipeRow(i); return;
+                }
+                if (f === 'unit') { r.unit = el.value; if (r.unit !== 'جم' && !(r.unitGrams > 0)) r.unitGrams = 0; if (r.per100) C.recompute(r); renderRecipe(); return; }
+                if (['kcal', 'protein', 'carbs', 'fat'].indexOf(f) !== -1) {
+                    const n = parseNum(el.value);
+                    const v = n == null || isNaN(n) ? 0 : n;
+                    if (r.grams > 0) C.setValue(r, f, v); else r[f] = f === 'kcal' ? Math.round(Math.max(0, v)) : C.round(Math.max(0, v), 1);
+                    r.edited = true;
+                    refreshRecipeRow(i);
+                }
+            }
+            function onRecipeChange(e) {
+                const el = e.target;
+                if (recipe) recipe.dirty = true;
+                if (el.dataset.f !== 'name' || !recipe) return;
+                const i = Number(el.closest('.recipe-row').dataset.rrow);
+                const r = recipe.rows[i];
+                const food = C.findFoodByName(foods, r.name);
+                if (food && food.id !== r.foodId) {
+                    r.foodId = food.id; r.fromAi = false; r.edited = false;
+                    r.per100 = { kcal: food.kcal, protein: food.protein, carbs: food.carbs, fat: food.fat };
+                    r.unitName = food.unitName || ''; r.unitGrams = Number(food.unitGrams) || 0;
+                    if (r.unit !== 'جم' && r.unit !== r.unitName) { r.unit = r.unitName && r.unitGrams > 0 ? r.unitName : 'جم'; }
+                    C.recompute(r);
+                    renderRecipe();
+                }
+            }
+            async function calcRecipe() {
+                if (!recipe) recipe = { rows: [], editId: null };
+                const text = $('recipeText').value.trim();
+                if (!text) { recipeMsg('اكتب المكونات وكمياتها الأول، مثلاً: 200 جم طحينة و50 جم لبن بودرة و10 جم ستيفيا'); return; }
+                const rows = C.parseMeal(text, foods);
+                rows.forEach((r) => { if (r.foodId && r.per100 && r.per100.kcal === 0 && r.per100.protein === 0 && r.per100.carbs === 0 && r.per100.fat === 0) r.zeroOk = true; });
+                const known = rows.filter((r) => r.foodId);
+                const unknown = rows.filter((r) => !r.foodId);
+                recipe.rows = rows; recipe.dirty = true;
+                renderRecipe();
+                if (!unknown.length) { recipeMsg(rows.some((r) => !(r.grams > 0)) ? 'فيه مكوّن من غير كمية. اكتب الكمية في الخانة الحمرا.' : 'كل المكونات اتحسبت من القاموس. راجع الأرقام قبل الحفظ.', rows.some((r) => !(r.grams > 0)) ? 'warn' : 'ok'); return; }
+                const btn = $('recipeCalcBtn');
+                btn.disabled = true; btn.textContent = 'بنحسب المكونات الجديدة…';
+                recipeMsg('');
+                try {
+                    const data = await aiRequest({ action: 'analyzeMeal', text: unknown.map((r) => r.raw).join('، '), hints: foods.map((f) => f.name).slice(0, 150) });
+                    const aiRows = (Array.isArray(data.items) ? data.items : []).map(aiItemToRow);
+                    if (!recipe) return;
+                    recipe.rows = known.concat(aiRows.length ? aiRows : unknown); recipe.dirty = true;
+                    renderRecipe();
+                    const notKnown = aiRows.filter((r) => !r.fromAi).length;
+                    recipeMsg(notKnown ? 'فيه مكوّن مش معروف، اكتب قيمه بنفسك.' : 'المكونات اللي مكنتش في القاموس اتحسبت تقريبي. راجعها قبل الحفظ.', notKnown ? 'warn' : 'ok');
+                } catch (err) {
+                    recipeMsg(escapeHTML(aiErrorText(err)));
+                } finally {
+                    btn.disabled = false; btn.textContent = 'احسب المكونات';
+                }
+            }
+            function existingRecipeUnchanged() {
+                return !!(recipe && recipe.editId && !recipe.dirty && recipe.savedPer100 && !($('recipeFinal').value.trim()));
+            }
+            function recipeFail(msg) { const el = $('recipeError'); el.textContent = msg; el.classList.remove('hidden'); }
+            function saveRecipe() {
+                if (!recipe) return;
+                $('recipeError').classList.add('hidden');
+                const name = $('rName').value.trim().slice(0, 80);
+                if (!name) return recipeFail('اكتب اسم الأكلة.');
+                const rows = recipe.rows.filter((r) => String(r.name || '').trim());
+                if (!rows.length) return recipeFail('احسب المكونات الأول.');
+                const fin = recipeFinalValue();
+                if (isNaN(fin)) return recipeFail('وزن الأكلة بعد ما تجهز لازم يكون رقم بالجرام.');
+                const res = C.recipePer100(rows, fin);
+                // أكلة محفوظة بقيم متفق عليها (زي كيك صحي: 310 لكل 100 جم) وما اتغيرش فيها حاجة: نسيب قيمها زي ما هي
+                if (existingRecipeUnchanged()) {
+                    res.per100 = Object.assign({}, recipe.savedPer100);
+                }
+                if (!(res.finalGrams > 0)) return recipeFail('محتاج وزن: اكتب كميات المكونات بالجرام أو وزن الأكلة بعد ما تجهز.');
+                const now = Date.now();
+                let existing = recipe.editId ? foods.find((f) => f.id === recipe.editId) : null;
+                if (!existing) existing = C.findFoodByName(foods, name);
+                const food = Object.assign({}, existing || { id: newId('f'), aliases: [], unitName: '', unitGrams: 0 }, {
+                    name: existing ? existing.name : name,
+                    kcal: res.per100.kcal, protein: res.per100.protein, carbs: res.per100.carbs, fat: res.per100.fat,
+                    source: existingRecipeUnchanged() && existing ? existing.source : 'user', updatedAt: existingRecipeUnchanged() && existing ? (existing.updatedAt || 0) : now,
+                    recipe: rows.map((r) => ({ name: String(r.name).trim().slice(0, 80), foodId: r.foodId || null, qty: r.qty == null || r.qty === '' ? null : C.round(r.qty, 2), unit: r.unit || 'جم',
+                        grams: C.round(r.grams || 0, 1), unitGrams: r.unit !== 'جم' ? C.round(r.unitGrams || 0, 1) : 0,
+                        kcal: Math.round(r.kcal || 0), protein: C.round(r.protein || 0, 1), carbs: C.round(r.carbs || 0, 1), fat: C.round(r.fat || 0, 1) })),
+                    recipeText: $('recipeText').value.trim().slice(0, 600),
+                    recipeFinalGrams: fin > 0 ? C.round(fin, 1) : 0,
+                    recipeFinalEntered: fin > 0
+                });
+                if (existing && C.norm(existing.name) !== C.norm(name)) food.aliases = Array.from(new Set((food.aliases || []).concat([name]))).slice(0, 12);
+                const idx = foods.findIndex((f) => f.id === food.id);
+                if (idx === -1) foods.push(food); else foods[idx] = food;
+                saveFoods();
+                syncEnqueue('food', food);
+                recipe = null; teach = null;
+                view = 'dict';
+                try { localStorage.setItem(VIEW_KEY, 'dict'); } catch (e) {}
+                showScreen('main');
+                renderAll();
+                showToast('اتحفظت «' + food.name + '» في القاموس: ' + fmt(food.kcal, 1) + ' سعرة لكل 100 جم');
+            }
+
             function compressImage(file) {
                 return new Promise((resolve, reject) => {
                     const url = URL.createObjectURL(file);
@@ -1016,7 +1459,7 @@
                     unitName: unitName && unitGrams > 0 ? unitName : '', unitGrams: unitName && unitGrams > 0 ? C.round(unitGrams, 1) : 0,
                     source: teach.source === 'label' ? 'label' : (teach.source === 'ai' ? 'ai' : 'user'), updatedAt: now
                 });
-                if (teach.editId && existing && existing.source !== 'seed' && teach.source === existing.source) food.source = existing.source;
+                if (teach.editId && existing && existing.source !== 'seed' && existing.source !== 'chat' && teach.source === existing.source) food.source = existing.source;
                 if (mergedInto && existing && C.norm(existing.name) !== C.norm(name)) food.name = existing.name;
                 const idx = foods.findIndex((f) => f.id === food.id);
                 if (idx === -1) foods.push(food); else foods[idx] = food;
@@ -1036,6 +1479,7 @@
                 foodDeleteArmed = null;
                 const f = foods.find((x) => x.id === id);
                 foods = foods.filter((x) => x.id !== id);
+                if (/^(seed|chat)-/.test(id)) { settings.removedSeeds = Array.from(new Set((settings.removedSeeds || []).concat([id]))); saveSettings(); }
                 saveFoods();
                 syncEnqueue('food', null, id);
                 renderDict();
@@ -1079,9 +1523,21 @@
                 if (!raw || typeof raw !== 'object' || !raw.id || !String(raw.name || '').trim()) return null;
                 const n = (v, max) => Math.min(max, Math.max(0, Number(v) || 0));
                 const ug = n(raw.unitGrams, 5000);
-                return { id: String(raw.id).slice(0, 80), name: String(raw.name).trim().slice(0, 80), aliases: (Array.isArray(raw.aliases) ? raw.aliases : []).map((a) => String(a).trim()).filter(Boolean).slice(0, 12),
+                const out = { id: String(raw.id).slice(0, 80), name: String(raw.name).trim().slice(0, 80), aliases: (Array.isArray(raw.aliases) ? raw.aliases : []).map((a) => String(a).trim()).filter(Boolean).slice(0, 12),
                     kcal: n(raw.kcal, 900), protein: n(raw.protein, 100), carbs: n(raw.carbs, 100), fat: n(raw.fat, 100), unitName: ug > 0 ? String(raw.unitName || '').slice(0, 30) : '', unitGrams: raw.unitName ? ug : 0,
                     source: SOURCE_LABEL[raw.source] ? raw.source : 'user', updatedAt: Number(raw.updatedAt) || 0 };
+                if (raw.seedVersion) out.seedVersion = Number(raw.seedVersion) || 0;
+                if (Array.isArray(raw.recipe) && raw.recipe.length) {
+                    out.recipe = raw.recipe.filter((it) => it && String(it.name || '').trim()).slice(0, 40).map((it) => ({
+                        name: String(it.name).trim().slice(0, 80), foodId: it.foodId ? String(it.foodId).slice(0, 60) : null,
+                        qty: it.qty == null || it.qty === '' ? null : n(it.qty, 100000), unit: String(it.unit || 'جم').slice(0, 30),
+                        grams: n(it.grams, 10000), unitGrams: n(it.unitGrams, 5000),
+                        kcal: Math.round(n(it.kcal, 20000)), protein: n(it.protein, 2000), carbs: n(it.carbs, 2000), fat: n(it.fat, 2000) }));
+                    out.recipeText = String(raw.recipeText || '').slice(0, 600);
+                    out.recipeFinalGrams = n(raw.recipeFinalGrams, 20000);
+                    out.recipeFinalEntered = !!raw.recipeFinalEntered;
+                }
+                return out;
             }
             let pendingRestore = null;
             function openRestoreModal() { $('restoreModal').classList.remove('hidden'); $('restoreModal').classList.add('flex'); }
@@ -1110,7 +1566,8 @@
                 const oldMeals = meals, oldFoods = foods;
                 if (mode === 'replace') { meals = p.meals; foods = p.foods.length ? p.foods : foods; }
                 else { meals = mergeNewer(meals, p.meals); foods = mergeNewer(foods, p.foods); }
-                if (p.settings && p.settings.targets && mode === 'replace') { settings.targets = Object.assign({}, p.settings.targets); saveSettings(); }
+                if (p.settings && p.settings.targets && mode === 'replace') { settings.targets = C.normalizeTargets(p.settings.targets); settings.targetsSet = true; saveSettings(); }
+                if (p.settings && p.settings.profile && typeof p.settings.profile === 'object' && mode === 'replace') { settings.profile = Object.assign({}, C.DEFAULT_PROFILE, p.settings.profile); saveSettings(); }
                 saveMeals(); saveFoods();
                 // الشيت: اللي اتغير يتبعت، واللي اتشال يتمسح
                 const changed = (now, old) => now.filter((x) => { const o = old.find((y) => y.id === x.id); return !o || JSON.stringify(o) !== JSON.stringify(x); });
@@ -1146,7 +1603,7 @@
                 const days = Array.from(new Set(sorted.map((m) => m.date))).sort();
                 const g = settings.targets || {};
                 const sum = [['التاريخ', 'السعرات', 'بروتين (جم)', 'كارب (جم)', 'دهون (جم)', 'عدد الوجبات', 'هدف السعرات', 'هدف البروتين']];
-                days.forEach((d) => { const t = C.dayTotals(meals, d); sum.push([d, t.kcal, t.protein, t.carbs, t.fat, meals.filter((m) => m.date === d).length, g.kcal || '', g.protein || '']); });
+                days.forEach((d) => { const t = C.dayTotals(meals, d); sum.push([d, t.kcal, t.protein, t.carbs, t.fat, meals.filter((m) => m.date === d).length, targetText(g.kcal, '').trim(), targetText(g.protein, '').trim()]); });
                 const dict = [['الاسم', 'أسماء تانية', 'سعرات / 100 جم', 'بروتين / 100 جم', 'كارب / 100 جم', 'دهون / 100 جم', 'الوحدة', 'جرامات الوحدة', 'المصدر']];
                 foods.slice().sort((a, b) => a.name.localeCompare(b.name, 'ar')).forEach((f) => dict.push([f.name, (f.aliases || []).join('، '), f.kcal, f.protein, f.carbs, f.fat, f.unitName || '', f.unitGrams || '', SOURCE_LABEL[f.source] || '']));
                 const wb = XLSX.utils.book_new();
@@ -1331,7 +1788,10 @@
                     const q = (type, kind) => new Set(syncQueue.filter((o) => o.type === type && o.kind === kind).map((o) => o.id));
                     const mm = C.mergeById(meals, rMeals, { known: new Set(syncKnown.meal), queuedUpserts: q('meal', 'upsert'), queuedDeletes: q('meal', 'delete') });
                     const ff = C.mergeById(foods, rFoods, { known: new Set(syncKnown.food), queuedUpserts: q('food', 'upsert'), queuedDeletes: q('food', 'delete'), dropUntouchedSeeds: true });
-                    meals = mm.result; foods = ff.result;
+                    meals = mm.result;
+                    // الأكلات الأساسية الجديدة بتتضاف وقت فتح التطبيق (loadAll) وبتتحط في طابور الإرسال،
+                    // فمش بنضيفها هنا تاني علشان أكلة اتمسحت من الشيت ما ترجعش
+                    foods = ff.result;
                     saveMeals(); saveFoods();
                     syncQueue = syncQueue.filter((o) => !(o.kind === 'upsert' && ((o.type === 'meal' && mm.dropQueued.indexOf(o.id) !== -1) || (o.type === 'food' && ff.dropQueued.indexOf(o.id) !== -1))));
                     syncKnown = { meal: Array.from(mm.known), food: Array.from(ff.known) };
@@ -1573,6 +2033,13 @@
             $('entryCloseBtn').addEventListener('click', closeEntry);
             $('targetsBtn').addEventListener('click', openTargets);
             $('targetsSaveBtn').addEventListener('click', saveTargets);
+            $('openCalcBtn').addEventListener('click', openCalc);
+            $('calcCloseBtn').addEventListener('click', closeCalc);
+            $('calcSuggestBtn').addEventListener('click', suggestCalc);
+            $('calcUseBtn').addEventListener('click', useCalcSuggestion);
+            $('cSex').addEventListener('click', (e) => { const b = e.target.closest('[data-sex]'); if (b && calcProfile) { calcProfile.sex = b.dataset.sex; renderCalcChoices(); } });
+            $('cRate').addEventListener('click', (e) => { const b = e.target.closest('[data-rate]'); if (b && calcProfile) { calcProfile.rate = b.dataset.rate; renderCalcChoices(); } });
+            $('cGoal').addEventListener('change', () => { if (calcProfile) { calcProfile.goal = $('cGoal').value; renderCalcChoices(); } });
             $('targetsCancelBtn').addEventListener('click', closeTargets);
             $('targetsModal').addEventListener('click', (e) => { if (e.target === $('targetsModal')) closeTargets(); });
             $('dictSearch').addEventListener('input', renderDict);
@@ -1590,6 +2057,14 @@
             ['cameraInput', 'galleryInput'].forEach((id) => $(id).addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ''; handlePhoto(f); }));
             $('askBtn').addEventListener('click', askFood);
             $('askInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); askFood(); } });
+            $('recipeCalcBtn').addEventListener('click', calcRecipe);
+            $('recipeSaveBtn').addEventListener('click', saveRecipe);
+            $('recipeCancelBtn').addEventListener('click', closeTeach);
+            $('recipeFinal').addEventListener('input', () => { if (recipe) recipe.dirty = true; renderRecipeSummary(); });
+            $('recipeList').addEventListener('input', onRecipeInput);
+            $('recipeList').addEventListener('change', (e) => { if (e.target.dataset.f === 'name') onRecipeChange(e); else if (e.target.dataset.f === 'unit') onRecipeInput(e); });
+            $('recipeList').addEventListener('click', (e) => { const b = e.target.closest('[data-rremove]'); if (b && recipe) { recipe.dirty = true; recipe.rows.splice(Number(b.dataset.rremove), 1); renderRecipe(); } });
+            $('recipeAddRowBtn').addEventListener('click', () => { if (!recipe) recipe = { rows: [], editId: null }; recipe.dirty = true; recipe.rows.push({ raw: '', name: '', foodId: null, qty: null, unit: 'جم', grams: 0, unitName: '', unitGrams: 0, per100: null, kcal: 0, protein: 0, carbs: 0, fat: 0 }); renderRecipe(); const ins = document.querySelectorAll('.recipe-row [data-f="name"]'); if (ins.length) ins[ins.length - 1].focus(); });
             $('teachSaveBtn').addEventListener('click', saveTeach);
             $('teachCancelBtn').addEventListener('click', closeTeach);
             $('teachCloseBtn').addEventListener('click', closeTeach);
@@ -1636,6 +2111,7 @@
             // تشغيل التطبيق
             loadAll();
             loadSyncConfig();
+            if (seedsToPush.length) { saveFoods(); seedsToPush.forEach((x) => syncEnqueue('food', x, null, true)); }
             renderAll();
             window.addEventListener('hashchange', () => { consumeSyncHash(); });
             (async function startSync() {

@@ -9,34 +9,91 @@
     /* القيم لكل 100 جم من USDA FoodData Central (أو أقرب صنف مكافئ). كلها قابلة للتعديل. */
     const SEED_FOODS = [
         { id: 'seed-egg', name: 'بيضة كاملة', aliases: ['بيض', 'بيضة', 'بيض مسلوق', 'بيض كامل'], kcal: 143, protein: 12.6, carbs: 0.7, fat: 9.5, unitName: 'بيضة', unitGrams: 50 },
-        { id: 'seed-egg-white', name: 'بياض بيض', aliases: ['بياض', 'بياض البيض', 'بياض بيضة'], kcal: 52, protein: 10.9, carbs: 0.7, fat: 0.2, unitName: 'بياض', unitGrams: 33 },
-        { id: 'seed-egg-yolk', name: 'صفار بيض', aliases: ['صفار', 'صفار البيض', 'صفار بيضة'], kcal: 322, protein: 15.9, carbs: 3.6, fat: 26.5, unitName: 'صفار', unitGrams: 17 },
+        { id: 'seed-egg-white', name: 'بياض بيض', aliases: ['بياض', 'بياض البيض', 'بياض بيضة'], kcal: 54, protein: 11, carbs: 1, fat: 0.5, unitName: 'بياض', unitGrams: 33, source: 'chat' },
+        { id: 'seed-egg-yolk', name: 'صفار بيض', aliases: ['صفار', 'صفار البيض', 'صفار بيضة'], kcal: 320, protein: 17.5, carbs: 2.5, fat: 27.5, unitName: 'صفار', unitGrams: 17, source: 'chat' },
         { id: 'seed-baladi', name: 'عيش بلدي', aliases: ['عيش', 'رغيف', 'رغيف عيش', 'أرغفة', 'خبز بلدي'], kcal: 262, protein: 9.8, carbs: 55, fat: 2.6, unitName: 'رغيف', unitGrams: 90 },
-        { id: 'seed-foul', name: 'فول مدمس', aliases: ['فول', 'طبق فول'], kcal: 110, protein: 7.6, carbs: 19.7, fat: 0.4, unitName: '', unitGrams: 0 },
-        { id: 'seed-rice', name: 'رز أبيض مطبوخ', aliases: ['رز', 'أرز', 'رز ابيض', 'أرز مطبوخ'], kcal: 130, protein: 2.7, carbs: 28.2, fat: 0.3, unitName: '', unitGrams: 0 },
-        { id: 'seed-chicken-breast', name: 'صدر فراخ مشوي', aliases: ['صدر فراخ', 'صدور فراخ', 'فراخ مشوية', 'صدر دجاج'], kcal: 165, protein: 31, carbs: 0, fat: 3.6, unitName: '', unitGrams: 0 },
-        { id: 'seed-milk', name: 'لبن كامل الدسم', aliases: ['لبن', 'حليب', 'لبن كامل'], kcal: 61, protein: 3.2, carbs: 4.8, fat: 3.3, unitName: 'كوباية', unitGrams: 240 },
+        { id: 'seed-foul', name: 'فول مدمس', aliases: ['فول', 'طبق فول'], kcal: 85, protein: 7, carbs: 12, fat: 0.5, unitName: '', unitGrams: 0, source: 'chat' },
+        { id: 'seed-rice', name: 'رز أبيض مطبوخ', aliases: ['رز', 'أرز', 'رز ابيض', 'أرز مطبوخ'], kcal: 145.6, protein: 2.4, carbs: 28, fat: 2.4, unitName: '', unitGrams: 0, source: 'chat' },
+        { id: 'seed-chicken-breast', name: 'صدر فراخ مشوي', aliases: ['صدر فراخ', 'صدور فراخ', 'فراخ مشوية', 'صدر دجاج'], kcal: 164.8, protein: 28.6, carbs: 0, fat: 2.4, unitName: '', unitGrams: 0, source: 'chat' },
+        { id: 'seed-milk', name: 'لبن كامل الدسم', aliases: ['لبن', 'حليب', 'لبن كامل'], kcal: 59.1, protein: 3.4, carbs: 5, fat: 2.3, unitName: 'كوباية', unitGrams: 240, source: 'chat' },
         { id: 'seed-milk-skim', name: 'لبن خالي الدسم', aliases: ['لبن خالي', 'لبن منزوع الدسم', 'حليب خالي الدسم'], kcal: 34, protein: 3.4, carbs: 5, fat: 0.1, unitName: 'كوباية', unitGrams: 240 },
-        { id: 'seed-cottage', name: 'جبنة قريش', aliases: ['قريش', 'جبن قريش'], kcal: 72, protein: 12.4, carbs: 2.7, fat: 1, unitName: '', unitGrams: 0 },
+        { id: 'seed-cottage', name: 'جبنة قريش', aliases: ['قريش', 'جبن قريش'], kcal: 100, protein: 12, carbs: 4, fat: 4, unitName: '', unitGrams: 0, source: 'chat' },
         { id: 'seed-feta', name: 'جبنة فيتا', aliases: ['فيتا', 'جبنة بيضا فيتا'], kcal: 264, protein: 14.2, carbs: 4.1, fat: 21.3, unitName: '', unitGrams: 0 },
         { id: 'seed-yogurt', name: 'زبادي', aliases: ['زبادي سادة', 'لبن زبادي'], kcal: 61, protein: 3.5, carbs: 4.7, fat: 3.3, unitName: '', unitGrams: 0 },
         { id: 'seed-tuna-water', name: 'تونة في مية', aliases: ['تونة', 'تونه مية', 'تونة مصفاة'], kcal: 116, protein: 25.5, carbs: 0, fat: 0.8, unitName: '', unitGrams: 0 },
         { id: 'seed-tuna-oil', name: 'تونة في زيت', aliases: ['تونة بالزيت', 'تونة زيت'], kcal: 198, protein: 29.1, carbs: 0, fat: 8.2, unitName: '', unitGrams: 0 },
         { id: 'seed-oats', name: 'شوفان', aliases: ['شوفان ناشف', 'اوتس'], kcal: 379, protein: 13.2, carbs: 67.7, fat: 6.5, unitName: '', unitGrams: 0 },
         { id: 'seed-banana', name: 'موز', aliases: ['موزة', 'موزه'], kcal: 89, protein: 1.1, carbs: 22.8, fat: 0.3, unitName: 'موزة', unitGrams: 118 },
-        { id: 'seed-apple', name: 'تفاح', aliases: ['تفاحة'], kcal: 52, protein: 0.3, carbs: 13.8, fat: 0.2, unitName: 'تفاحة', unitGrams: 182 },
+        { id: 'seed-apple', name: 'تفاح', aliases: ['تفاحة'], kcal: 50, protein: 0.3, carbs: 12.5, fat: 0.1, unitName: 'تفاحة', unitGrams: 182, source: 'chat' },
         { id: 'seed-orange', name: 'برتقال', aliases: ['برتقالة'], kcal: 47, protein: 0.9, carbs: 11.8, fat: 0.1, unitName: 'برتقالة', unitGrams: 131 },
-        { id: 'seed-dates', name: 'تمر', aliases: ['بلح', 'تمرة', 'بلحة'], kcal: 282, protein: 2.5, carbs: 75, fat: 0.4, unitName: 'تمرة', unitGrams: 7 },
-        { id: 'seed-potato', name: 'بطاطس مسلوقة', aliases: ['بطاطس', 'بطاطا مسلوقة'], kcal: 86, protein: 1.7, carbs: 20, fat: 0.1, unitName: '', unitGrams: 0 },
+        { id: 'seed-dates', name: 'تمر', aliases: ['بلح', 'تمرة', 'بلحة'], kcal: 272.9, protein: 3.3, carbs: 66.7, fat: 0.1, unitName: 'تمرة', unitGrams: 7, source: 'chat' },
+        { id: 'seed-potato', name: 'بطاطس مسلوقة', aliases: ['بطاطس'], kcal: 80, protein: 2, carbs: 17, fat: 0, unitName: '', unitGrams: 0, source: 'chat' },
         { id: 'seed-pasta', name: 'مكرونة مطبوخة', aliases: ['مكرونة', 'مكرونه', 'باستا'], kcal: 158, protein: 5.8, carbs: 30.9, fat: 0.9, unitName: '', unitGrams: 0 },
         { id: 'seed-lentils', name: 'عدس مطبوخ', aliases: ['عدس', 'شوربة عدس سادة'], kcal: 116, protein: 9, carbs: 20.1, fat: 0.4, unitName: '', unitGrams: 0 },
-        { id: 'seed-tomato', name: 'طماطم', aliases: ['طماطماية', 'قوطة'], kcal: 18, protein: 0.9, carbs: 3.9, fat: 0.2, unitName: '', unitGrams: 0 },
-        { id: 'seed-cucumber', name: 'خيار', aliases: ['خيارة'], kcal: 15, protein: 0.7, carbs: 3.6, fat: 0.1, unitName: '', unitGrams: 0 },
-        { id: 'seed-olive-oil', name: 'زيت زيتون', aliases: ['زيت'], kcal: 884, protein: 0, carbs: 0, fat: 100, unitName: 'معلقة كبيرة', unitGrams: 13.5 },
+        { id: 'seed-tomato', name: 'طماطم', aliases: ['طماطماية', 'قوطة'], kcal: 24, protein: 1, carbs: 5, fat: 0.2, unitName: '', unitGrams: 0, source: 'chat' },
+        { id: 'seed-cucumber', name: 'خيار', aliases: ['خيارة'], kcal: 15.4, protein: 0.8, carbs: 3.1, fat: 0.2, unitName: '', unitGrams: 0, source: 'chat' },
+        { id: 'seed-olive-oil', name: 'زيت زيتون', aliases: ['زيت'], kcal: 900, protein: 0, carbs: 0, fat: 100, unitName: 'معلقة كبيرة', unitGrams: 13.5, source: 'chat' },
         { id: 'seed-sugar', name: 'سكر', aliases: ['سكر أبيض'], kcal: 387, protein: 0, carbs: 100, fat: 0, unitName: 'معلقة صغيرة', unitGrams: 4.2 },
         { id: 'seed-honey', name: 'عسل نحل', aliases: ['عسل'], kcal: 304, protein: 0.3, carbs: 82.4, fat: 0, unitName: 'معلقة كبيرة', unitGrams: 21 },
-        { id: 'seed-peanut-butter', name: 'زبدة فول سوداني', aliases: ['زبدة فول', 'بينات بتر'], kcal: 588, protein: 25.1, carbs: 19.6, fat: 50.4, unitName: 'معلقة كبيرة', unitGrams: 16 }
-    ].map((f) => Object.assign({ source: 'seed', updatedAt: 0 }, f));
+        { id: 'seed-peanut-butter', name: 'زبدة فول سوداني', aliases: ['زبدة فول', 'بينات بتر'], kcal: 588, protein: 25.1, carbs: 19.6, fat: 50.4, unitName: 'معلقة كبيرة', unitGrams: 16 },
+        { id: 'seed-tahini', name: 'طحينة سمسم', aliases: ['طحينة', 'طحينه', 'طحينة سمسم'], kcal: 595, protein: 17, carbs: 21.2, fat: 53.8, unitName: 'معلقة كبيرة', unitGrams: 15 },
+        { id: 'seed-milk-powder', name: 'لبن بودرة', aliases: ['لبن مجفف', 'حليب بودرة', 'مسحوق لبن'], kcal: 496, protein: 26.3, carbs: 38.4, fat: 26.7, unitName: 'معلقة كبيرة', unitGrams: 8 },
+        { id: 'seed-stevia', name: 'ستيفيا', aliases: ['سكر ستيفيا', 'محلي ستيفيا', 'ستيفيا بودرة'], kcal: 0, protein: 0, carbs: 0, fat: 0, unitName: 'معلقة صغيرة', unitGrams: 1 },
+    
+        /* أكلات تامر من شات جروك «sport» — المصدر «من شاتك». القيم لكل 100 جم (اتحولت من الحصة) */
+        { id: "chat-toast-sun", name: "توست سن", aliases: [], kcal: 260, protein: 8.8, carbs: 48, fat: 3, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-toast-sun-barley", name: "توست سن شعير", aliases: ["توست سن من دقيق الشعير"], kcal: 260, protein: 9, carbs: 48, fat: 3, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-rice-toast", name: "توست أرز", aliases: ["توست صحي", "شريحة توست أرز"], kcal: 260, protein: 11.6, carbs: 20, fat: 3.4, unitName: "شريحة", unitGrams: 10, source: 'chat' },
+        { id: "chat-cottage-tomato", name: "قريش + طماطم", aliases: ["قريش بالطماطم", "جبنة قريش بالطماطم"], kcal: 115, protein: 12.5, carbs: 6.5, fat: 4.1, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-cottage-tomato-cucumber", name: "قريش + طماطم وخيار", aliases: [], kcal: 100, protein: 12, carbs: 5.3, fat: 4, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-lupine", name: "ترمس", aliases: [], kcal: 95, protein: 12, carbs: 10, fat: 2, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-whole-bread", name: "عيش حبة كاملة", aliases: ["خبز حبة كاملة"], kcal: 250, protein: 9, carbs: 45, fat: 3, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-barley-bread", name: "عيش شعير ريف", aliases: ["خبز شعير (ريف)", "عيش بدقيق الشعير", "خبز شعير", "عيش شعير"], kcal: 281, protein: 9.7, carbs: 52.9, fat: 3.1, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-protein-bar", name: "بروتين بار", aliases: ["بار بروتين"], kcal: 370, protein: 35, carbs: 35, fat: 10, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-chicken-parts", name: "فراخ (صدر وورك)", aliases: ["فراخ", "صدر وورك فراخ", "فراخ صدر وورك", "صدر وورك", "فراخ صدر وورك"], kcal: 166.7, protein: 30, carbs: 0, fat: 3.3, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-beef-boiled", name: "لحم بقري مسلوق", aliases: ["لحم بقري", "لحمة مسلوقة"], kcal: 187.1, protein: 27.8, carbs: 0, fat: 7.8, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-kofta", name: "كفتة", aliases: [], kcal: 248, protein: 18, carbs: 2, fat: 17.5, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-beetroot", name: "بنجر", aliases: [], kcal: 45, protein: 2.5, carbs: 10, fat: 0, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-halawa", name: "حلاوة طحينية", aliases: ["حلاوة طحينية صحية", "حلاوة صحية"], kcal: 500, protein: 16.8, carbs: 44.3, fat: 36.8, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-sweet-potato", name: "بطاطا حلوة مسلوقة", aliases: ["بطاطا حلوة", "بطاطا", "بطاطا مسلوقة"], kcal: 90, protein: 2, carbs: 21, fat: 0.3, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-sweet-potato-roasted", name: "بطاطا حلوة مشوية", aliases: [], kcal: 89.8, protein: 2, carbs: 20, fat: 0.2, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-mix-pasta", name: "خليط مكرونة/شوفان/لبن/قريش", aliases: [], kcal: 168.8, protein: 12.5, carbs: 20, fat: 4.4, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-freekeh", name: "فريك مطبوخ", aliases: ["فريك"], kcal: 116, protein: 4, carbs: 24, fat: 0.6, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-lentil-soup", name: "شوربة عدس", aliases: [], kcal: 92.3, protein: 6.2, carbs: 13.8, fat: 0.8, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-yellow-lentil-soup", name: "شوربة عدس أصفر", aliases: [], kcal: 80, protein: 4.5, carbs: 12.9, fat: 1.9, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-custard-apple", name: "قشطة (ثمرة)", aliases: ["فاكهة القشطة", "سكر تفاح"], kcal: 90, protein: 2, carbs: 22, fat: 0.4, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-falafel", name: "فلافل صحية", aliases: ["فلافل مشوية", "فلافل"], kcal: 150, protein: 9.8, carbs: 17.8, fat: 4, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-salad-cabbage", name: "سلطة (كابوتشي + فلفل + رمان)", aliases: ["سلطة"], kcal: 31.1, protein: 1.1, carbs: 6.7, fat: 0.2, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-potato-saute-light", name: "بطاطس متشوحة برشة زيت", aliases: [], kcal: 170, protein: 2.4, carbs: 28, fat: 7, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-potato-saute-oil", name: "بطاطس متشوحة بملعقة زيت", aliases: [], kcal: 180, protein: 2.5, carbs: 30, fat: 7.5, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-potato-cooked", name: "بطاطس مطبوخة", aliases: [], kcal: 82.4, protein: 1.8, carbs: 18.8, fat: 0.2, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-oat-flour", name: "دقيق شوفان", aliases: [], kcal: 392, protein: 14, carbs: 66, fat: 6, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-cocoa", name: "كاكاو خام", aliases: ["كاكاو"], kcal: 250, protein: 20, carbs: 30, fat: 11.7, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-sunflower-oil", name: "زيت عباد الشمس", aliases: ["زيت عباد"], kcal: 900, protein: 0, carbs: 0, fat: 100, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-cake", name: "كيك صحي", aliases: ["كيكة صحية", "كيك صحى", "كيكة صحى"], kcal: 310, protein: 11.6, carbs: 28, fat: 16, unitName: "", unitGrams: 0, source: 'chat',
+          recipeText: '250 جم دقيق شوفان و1 كيس بيكنج بودر و30 جم كاكاو خام و30 جم سكر نوكال و70 جم زيت عباد الشمس و220 جم لبن وعلبة زبادي يوناني أخضر و3 بيضات كاملة',
+          // مكونات الكيكة زي ما اتكتبت في الشات. قيم كل مكوّن هي اللي حسبها جروك في الشات.
+          // علبة اليوناني مالهاش وزن بالجرام في الشات، فالوزن بعد الخبز (650–750 جم) مش متسجل كرقم واحد.
+          recipe: [
+              { name: 'دقيق شوفان', foodId: 'chat-oat-flour', qty: 250, unit: 'جم', grams: 250, kcal: 980, protein: 35, carbs: 165, fat: 15 },
+              { name: 'بيكنج بودر', foodId: null, qty: 1, unit: 'كيس', grams: 0, kcal: 0, protein: 0, carbs: 0, fat: 0 },
+              { name: 'كاكاو خام', foodId: 'chat-cocoa', qty: 30, unit: 'جم', grams: 30, kcal: 75, protein: 6, carbs: 9, fat: 3.5 },
+              { name: 'سكر نوكال', foodId: null, qty: 30, unit: 'جم', grams: 30, kcal: 0, protein: 0, carbs: 0, fat: 0 },
+              { name: 'زيت عباد الشمس', foodId: 'chat-sunflower-oil', qty: 70, unit: 'جم', grams: 70, kcal: 630, protein: 0, carbs: 0, fat: 70 },
+              { name: 'لبن', foodId: 'seed-milk', qty: 220, unit: 'جم', grams: 220, kcal: 130, protein: 7.5, carbs: 11, fat: 5 },
+              { name: 'زبادي يوناني أخضر', foodId: null, qty: 1, unit: 'علبة', grams: 0, kcal: 125, protein: 15, carbs: 6, fat: 3.6 },
+              { name: 'بيض كامل', foodId: 'seed-egg', qty: 3, unit: 'بيضة', grams: 150, unitGrams: 50, kcal: 220, protein: 19, carbs: 1.5, fat: 15 }
+          ], seedVersion: 4 },
+        { id: "chat-mullet", name: "سمك بوري", aliases: ["بوري"], kcal: 150, protein: 20, carbs: 0, fat: 6.4, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-tilapia", name: "سمك بلطي", aliases: ["بلطي"], kcal: 120, protein: 20, carbs: 0, fat: 3.3, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-botargo", name: "بطارخ", aliases: [], kcal: 280, protein: 24, carbs: 2, fat: 18, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-zucchini", name: "كوسة مطبوخة", aliases: ["كوسة"], kcal: 21.7, protein: 1.5, carbs: 3.7, fat: 0.3, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-molokhia", name: "ملوخية", aliases: [], kcal: 30, protein: 2, carbs: 4, fat: 0.7, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-grilled-fish", name: "سمك مشوي", aliases: [], kcal: 120, protein: 22, carbs: 0, fat: 3, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-shrimp", name: "جمبري مسلوق", aliases: ["جمبري"], kcal: 100, protein: 21, carbs: 0, fat: 1, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-maamoul", name: "معمول (شعير + سمن + عجوة)", aliases: ["معمول"], kcal: 525, protein: 6.3, carbs: 45, fat: 35, unitName: "", unitGrams: 0, source: 'chat' },
+        { id: "chat-roumi", name: "جبنة رومي", aliases: ["رومي"], kcal: 361.1, protein: 25, carbs: 2.8, fat: 27.8, unitName: "", unitGrams: 0, source: 'chat' },
+    ].map((f) => Object.assign({ source: 'seed', updatedAt: 0 }, f)).map((f) => (f.source === 'chat' && !f.seedVersion ? Object.assign(f, { seedVersion: 4 }) : f));
 
     const MEAL_TYPES = [
         { key: 'breakfast', label: 'فطار' },
@@ -263,10 +320,160 @@
         if (hour >= 17 && hour < 23) return 'dinner';
         return 'snack';
     }
+    /* الهدف ممكن رقم واحد أو {min,max}. رقم واحد = الحدّين متساويين. */
+    function normalizeTarget(t) {
+        if (t == null || t === '') return null;
+        if (typeof t === 'object') {
+            const min = Number(t.min), max = Number(t.max);
+            const hasMin = isFinite(min) && min > 0, hasMax = isFinite(max) && max > 0;
+            if (!hasMin && !hasMax) return null;
+            if (hasMin && hasMax) return { min: Math.min(min, max), max: Math.max(min, max) };
+            const v = hasMin ? min : max;
+            return { min: v, max: v };
+        }
+        const n = Number(t);
+        if (!(isFinite(n) && n > 0)) return null;
+        return { min: n, max: n };
+    }
+    function normalizeTargets(raw) {
+        const out = {};
+        ['kcal', 'protein', 'carbs', 'fat'].forEach((k) => {
+            const n = normalizeTarget(raw && raw[k]);
+            if (n) out[k] = n;
+        });
+        return out;
+    }
+    /* شريط التقدم: تحت الحد الأدنى / جوه المدى / عدّى الحد الأقصى */
     function progress(value, target) {
-        const t = Number(target);
-        if (!(t > 0)) return null;
-        return { pct: Math.round(value / t * 100), remaining: round(t - value, 0), over: value > t };
+        const t = normalizeTarget(target);
+        if (!t) return null;
+        const v = Number(value) || 0;
+        const span = Math.max(t.max, 1);
+        const pct = Math.round(v / span * 100);
+        const toMin = round(t.min - v, 1);
+        const overMax = round(v - t.max, 1);
+        let status = 'ok';
+        if (v < t.min) status = 'under';
+        else if (v > t.max) status = 'over';
+        return {
+            pct: pct, status: status,
+            min: t.min, max: t.max,
+            remaining: toMin, // موجب = لسه محتاج للحد الأدنى
+            over: overMax > 0 ? overMax : 0,
+            single: t.min === t.max
+        };
+    }
+    function recipeTotals(items) {
+        return totals(items || []);
+    }
+    /* وزن الطبخة النهائي اختياري؛ لو فاضي نستخدم مجموع المكونات */
+    function recipePer100(items, finalGrams) {
+        const t = recipeTotals(items);
+        const sumG = (items || []).reduce((s, it) => s + (Number(it.grams) || 0), 0);
+        const g = Number(finalGrams);
+        const base = (isFinite(g) && g > 0) ? g : sumG;
+        if (!(base > 0)) return { totals: t, sumGrams: sumG, finalGrams: 0, per100: { kcal: 0, protein: 0, carbs: 0, fat: 0 }, per10: { kcal: 0, protein: 0, carbs: 0, fat: 0 }, per1: { kcal: 0, protein: 0, carbs: 0, fat: 0 } };
+        const per100 = {
+            kcal: round(t.kcal * 100 / base, 1),
+            protein: round(t.protein * 100 / base, 1),
+            carbs: round(t.carbs * 100 / base, 1),
+            fat: round(t.fat * 100 / base, 1)
+        };
+        const scale = (f) => ({ kcal: round(per100.kcal * f, 1), protein: round(per100.protein * f, 1), carbs: round(per100.carbs * f, 1), fat: round(per100.fat * f, 1) });
+        return { totals: t, sumGrams: round(sumG, 1), finalGrams: round(base, 1), per100: per100, per10: scale(0.1), per1: scale(0.01) };
+    }
+    /* Mifflin-St Jeor + عامل النشاط + تعديل الهدف */
+    const ACTIVITY = [
+        { key: 'sedentary', label: 'قليل الحركة (شغل قاعد معظم الوقت)', factor: 1.2 },
+        { key: 'light', label: 'حركة خفيفة (تمشية أو شغل واقف شوية)', factor: 1.375 },
+        { key: 'moderate', label: 'نشاط متوسط (شغل مكتبي + تمرين 3–5 أيام في الأسبوع)', factor: 1.55 },
+        { key: 'active', label: 'نشاط عالي (تمرين معظم أيام الأسبوع)', factor: 1.725 },
+        { key: 'athlete', label: 'رياضي يومي أو شغل شاق', factor: 1.9 }
+    ];
+    const GOALS = [
+        { key: 'lose', label: 'خسارة دهون مع الحفاظ على العضل', kcalAdj: -500, protein: [1.8, 2.4] },
+        { key: 'maintain', label: 'تثبيت الوزن', kcalAdj: 0, protein: [1.6, 2.0] },
+        { key: 'gain', label: 'زيادة وزن', kcalAdj: 300, protein: [1.6, 2.2] }
+    ];
+    /* أهداف وتمهيد الحاسبة من شات جروك «sport» بتاع تامر (كلها قابلة للتعديل) */
+    const DEFAULT_TARGETS = { kcal: 2050, protein: { min: 150, max: 180 }, carbs: { min: 150, max: 200 }, fat: { min: 40, max: 60 } };
+    const DEFAULT_PROFILE = { age: null, sex: '', height: null, weight: 93, activity: 'moderate', goal: 'lose', rate: 'normal' };
+
+    /* سرعة التغيير (اختياري): فرق السعرات في اليوم */
+    const RATES = [
+        { key: 'slow', label: 'على مهلك', lose: -250, gain: 200 },
+        { key: 'normal', label: 'عادي', lose: -500, gain: 300 },
+        { key: 'fast', label: 'أسرع', lose: -750, gain: 500 }
+    ];
+    function suggestTargets(profile) {
+        const age = Number(profile && profile.age);
+        const height = Number(profile && profile.height);
+        const weight = Number(profile && profile.weight);
+        const sex = profile && profile.sex === 'female' ? 'female' : 'male';
+        const act = ACTIVITY.find((a) => a.key === (profile && profile.activity)) || ACTIVITY[2];
+        const goal = GOALS.find((g) => g.key === (profile && profile.goal)) || GOALS[1];
+        const rate = RATES.find((r) => r.key === (profile && profile.rate)) || RATES[1];
+        if (!(age >= 14 && age <= 90) || !(height >= 120 && height <= 230) || !(weight >= 35 && weight <= 250)) return null;
+        // رجال: 10و + 6.25ط − 5س + 5 · نساء: 10و + 6.25ط − 5س − 161
+        const bmr = sex === 'female'
+            ? (10 * weight + 6.25 * height - 5 * age - 161)
+            : (10 * weight + 6.25 * height - 5 * age + 5);
+        const adj = goal.key === 'lose' ? rate.lose : (goal.key === 'gain' ? rate.gain : 0);
+        let kcal = Math.round(bmr * act.factor + adj);
+        kcal = Math.max(1200, Math.min(5000, kcal));
+        const pMin = round(weight * goal.protein[0], 0), pMax = round(weight * goal.protein[1], 0);
+        // الدهون حوالي ربع السعرات (بين 20٪ و30٪)
+        const fatMin = round((kcal * 0.20) / 9, 0), fat = round((kcal * 0.25) / 9, 0), fatMax = round((kcal * 0.30) / 9, 0);
+        // الكارب من الباقي: على طرف المدى بنطرح أقل/أكتر بروتين ودهون
+        const carbsMin = Math.max(0, round((kcal - pMax * 4 - fatMax * 9) / 4, 0));
+        const carbsMax = Math.max(0, round((kcal - pMin * 4 - fatMin * 9) / 4, 0));
+        return {
+            targets: {
+                kcal: { min: kcal, max: kcal },
+                protein: { min: pMin, max: pMax },
+                carbs: { min: Math.min(carbsMin, carbsMax), max: Math.max(carbsMin, carbsMax) },
+                fat: { min: fat, max: fat }
+            },
+            kcal: kcal,
+            basis: {
+                bmr: Math.round(bmr),
+                tdee: Math.round(bmr * act.factor),
+                activityLabel: act.label,
+                goalLabel: goal.label,
+                rateLabel: goal.key === 'maintain' ? '' : rate.label,
+                kcalAdj: adj,
+                proteinPerKg: goal.protein.slice(),
+                note: 'السعرات: احتياج جسمك حسب سنك وطولك ووزنك ونوعك، مضروب في مستوى الحركة' + (adj ? (adj < 0 ? '، وناقص ' + (-adj) + ' سعرة علشان تخس' : '، وزائد ' + adj + ' سعرة علشان تزود') : '') + '. ' +
+                    'البروتين: من ' + goal.protein[0] + ' لـ ' + goal.protein[1] + ' جم لكل كيلو من وزنك. الدهون حوالي ربع السعرات، والكارب من الباقي.'
+            }
+        };
+    }
+    /* زرع الأكلات الأساسية الجديدة في قاموس قديم من غير ما نكرّر اللي موجود */
+    function ensureSeeds(foods, skipIds) {
+        const skip = skipIds || new Set();
+        const list = Array.isArray(foods) ? foods.slice() : [];
+        const byId = new Set(list.map((f) => f && f.id));
+        const byName = new Set(list.map((f) => norm(f && f.name)));
+        const added = [];
+        SEED_FOODS.forEach((seed) => {
+            if (skip.has(seed.id)) return;
+            const i = list.findIndex((f) => f && f.id === seed.id);
+            if (i !== -1) {
+                // صنف أساسي اتغيّرت قيمه في نسخة جديدة (بقى من شاتك): يتحدّث لو لسه ما اتعدلش بإيد المستخدم
+                const cur = list[i];
+                if (seed.seedVersion && (Number(cur.seedVersion) || 0) < seed.seedVersion && !(Number(cur.updatedAt) > 0) && (cur.source === 'seed' || cur.source === 'chat')) {
+                    list[i] = Object.assign({}, cur, seed, { aliases: Array.from(new Set((seed.aliases || []).concat(cur.aliases || []))).slice(0, 12) });
+                    added.push(list[i]);
+                }
+                return;
+            }
+            if (byName.has(norm(seed.name))) return;
+            const copy = Object.assign({}, seed);
+            list.push(copy);
+            added.push(copy);
+        });
+        list.addedSeeds = added;
+        return list;
     }
 
     /* صنف القاموس من صف مؤكد (لو فيه جرامات وقيم) */
@@ -281,7 +488,21 @@
             base.aliases = (existing.aliases || []).concat([String(row.name).trim()]).slice(0, 12);
         }
         base.source = row.source === 'ai' ? 'ai' : (existing && existing.source === 'seed' && !row.edited ? 'seed' : (row.source || 'user'));
-        if (existing && existing.source === 'seed' && !row.edited) return null; // ما اتغيرش: مفيش داعي نكتبه
+        if (Array.isArray(row.recipe) && row.recipe.length) {
+            base.recipe = row.recipe.map((it) => ({
+                name: String(it.name || '').trim().slice(0, 80),
+                foodId: it.foodId || null,
+                qty: it.qty == null || it.qty === '' ? null : round(it.qty, 2),
+                unit: it.unit || 'جم',
+                grams: round(it.grams || 0, 1),
+                kcal: Math.round(it.kcal || 0),
+                protein: round(it.protein || 0, 1),
+                carbs: round(it.carbs || 0, 1),
+                fat: round(it.fat || 0, 1)
+            })).filter((it) => it.name);
+            base.recipeFinalGrams = round(row.recipeFinalGrams || 0, 1);
+        }
+        if (existing && existing.source === 'seed' && !row.edited && !base.recipe) return null; // ما اتغيرش: مفيش داعي نكتبه
         base.updatedAt = now;
         return base;
     }
@@ -311,7 +532,7 @@
                 result.push(l);
             } else if (known.has(id)) {
                 // كان في الشيت واتمسح من جهاز تاني
-            } else if (opts.dropUntouchedSeeds && l.source === 'seed' && !(Number(l.updatedAt) > 0) && R.size > 0) {
+            } else if (opts.dropUntouchedSeeds && (l.source === 'seed' || l.source === 'chat') && !(Number(l.updatedAt) > 0) && R.size > 0) {
                 // القاموس الأساسي جاي من الشيت
             } else {
                 result.push(l); toPush.push(l);
@@ -321,5 +542,5 @@
         return { result: result, toPush: toPush, dropQueued: dropQueued, known: new Set(R.keys()) };
     }
 
-    return { SEED_FOODS, MEAL_TYPES, toEnglishDigits, norm, parseNumber, round, splitMeal, readQuantity, matchFood, parsePiece, parseMeal, recompute, setValue, totals, dayTotals, addDays, weekDays, defaultMealType, progress, foodFromRow, findFoodByName, mergeById };
+    return { SEED_FOODS, MEAL_TYPES, ACTIVITY, GOALS, RATES, toEnglishDigits, norm, parseNumber, round, splitMeal, readQuantity, matchFood, parsePiece, parseMeal, recompute, setValue, totals, dayTotals, addDays, weekDays, defaultMealType, progress, normalizeTarget, normalizeTargets, recipeTotals, recipePer100, suggestTargets, ensureSeeds, foodFromRow, findFoodByName, mergeById, DEFAULT_TARGETS, DEFAULT_PROFILE };
 });
