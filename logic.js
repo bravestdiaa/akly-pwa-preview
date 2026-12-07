@@ -185,8 +185,28 @@
         return recompute(row);
     }
 
+    /* «رز وخيارة»: «و» ملزوقة في اسم أكلة معروفة بالظبط → صنفين. «ورق عنب» و«وراك» زي ما هما */
+    function splitByFoods(piece, foods) {
+        const words = piece.split(/\s+/).filter(Boolean);
+        for (let i = 1; i < words.length; i++) {
+            const w = words[i];
+            if (w.length < 3 || w[0] !== 'و') continue;
+            if (findFoodByName(foods, words.slice(i, i + 3).join(' ')) || findFoodByName(foods, words.slice(i, i + 2).join(' ')) || findFoodByName(foods, w)) continue;
+            const rest = w.slice(1);
+            for (const len of [3, 2, 1]) {
+                if (i + len > words.length) continue;
+                const phrase = [rest].concat(words.slice(i + 1, i + len)).join(' ');
+                if (findFoodByName(foods, phrase)) {
+                    return [words.slice(0, i).join(' ')].concat(splitByFoods([rest].concat(words.slice(i + 1)).join(' '), foods));
+                }
+            }
+        }
+        return [piece];
+    }
     function parseMeal(text, foods) {
-        return splitMeal(text).map((p) => parsePiece(p, foods));
+        const pieces = [];
+        splitMeal(text).forEach((p) => { splitByFoods(p, foods).forEach((q) => pieces.push(q)); });
+        return pieces.map((p) => parsePiece(p, foods));
     }
 
     /* يعيد حساب الجرامات والقيم من الكمية والوحدة والقيم لكل 100 جم */
