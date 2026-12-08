@@ -93,6 +93,8 @@
         { id: "chat-shrimp", name: "جمبري مسلوق", aliases: ["جمبري"], kcal: 100, protein: 21, carbs: 0, fat: 1, unitName: "", unitGrams: 0, source: 'chat' },
         { id: "chat-maamoul", name: "معمول (شعير + سمن + عجوة)", aliases: ["معمول"], kcal: 525, protein: 6.3, carbs: 45, fat: 35, unitName: "", unitGrams: 0, source: 'chat' },
         { id: "chat-roumi", name: "جبنة رومي", aliases: ["رومي"], kcal: 361.1, protein: 25, carbs: 2.8, fat: 27.8, unitName: "", unitGrams: 0, source: 'chat' },
+        // شاي بلبن: ملاحظاتك بتديه للكوب (80 سعرة | 3 بروتين | 8 كارب | 3.5 دهون) من غير وزن بالجرام، فالكوب هنا هو الوحدة (الحصة): القيم دي للكوب الواحد
+        { id: "chat-tea-milk", name: "شاي بلبن", aliases: ["شاى بلبن", "شاي باللبن", "شاى باللبن", "كوباية شاي بلبن", "كوباية شاي باللبن"], kcal: 80, protein: 3, carbs: 8, fat: 3.5, unitName: "كوب", unitGrams: 100, source: 'chat' },
     ].map((f) => Object.assign({ source: 'seed', updatedAt: 0 }, f)).map((f) => (f.source === 'chat' && !f.seedVersion ? Object.assign(f, { seedVersion: 4 }) : f));
 
     const MEAL_TYPES = [
@@ -215,6 +217,32 @@
         return best;
     }
 
+    /* كلمات ما بتفرقش في تحديد الصنف: وحدات وأوصاف («كوب شاي بلبن» = «شاي بلبن»، «توست شعير طري» = «توست شعير») */
+    const FILLER_WORDS = new Set(['كوب', 'كوباية', 'كوبايه', 'كاسة', 'فنجان', 'طري', 'طريه', 'طازج', 'طازه', 'شويه', 'شوية', 'حته', 'حتة', 'صغير', 'صغيره', 'كبير', 'كبيره', 'سخن', 'ساخن', 'بارد', 'مع', 'من', 'في'].map(norm));
+    function contentWords(text) {
+        return norm(text).split(' ').filter((w) => w && !FILLER_WORDS.has(w) && !/^\d/.test(w));
+    }
+    /* أقرب صنف في القاموس بالكلمات المشتركة (كلمتين على الأقل وتشابه 60% فأكتر). اقتراح بس، مش بديل صامت */
+    function suggestFood(text, foods) {
+        const q = contentWords(text);
+        if (q.length < 2) return null;
+        const qs = new Set(q);
+        let best = null;
+        for (const f of foods) {
+            for (const nm of [f.name].concat(f.aliases || [])) {
+                const fw = Array.from(new Set(contentWords(nm)));
+                if (fw.length < 2) continue;
+                let shared = 0;
+                fw.forEach((w) => { if (qs.has(w)) shared++; });
+                if (shared < 2) continue;
+                const score = 2 * shared / (qs.size + fw.length);
+                if (score < 0.6) continue;
+                if (!best || score > best.score || (score === best.score && fw.length < best.len)) best = { food: f, score: score, len: fw.length };
+            }
+        }
+        return best ? { food: best.food, score: Math.round(best.score * 100) / 100 } : null;
+    }
+
     /* يحوّل الجزء لصف: يحسب من القاموس لو الصنف معروف */
     function parsePiece(piece, foods) {
         const q = readQuantity(piece);
@@ -239,7 +267,16 @@
             else if (qty >= 5 || !food) { row.qty = qty; row.unit = 'جم'; if (qty < 5) row.qty = null; }
             else { row.qty = null; }
         } else if (food && row.unitName && row.unitGrams > 0) { row.qty = 1; row.unit = row.unitName; }
-        return recompute(row);
+        recompute(row);
+        // صنف مش في القاموس بس قريب من صنف فيه: اقتراح (الصف كما هو مش متغير، والصف المقترح جاهز لو وافق)
+        if (!food && rest) {
+            const sug = suggestFood(rest, foods);
+            if (sug) {
+                const alt = parsePiece(piece, [Object.assign({}, sug.food, { aliases: (sug.food.aliases || []).concat([rest]) })]);
+                if (alt.foodId === sug.food.id) { delete alt.suggest; row.suggest = { foodId: sug.food.id, name: sug.food.name, score: sug.score, row: alt }; }
+            }
+        }
+        return row;
     }
 
     /* «رز وخيارة»: «و» ملزوقة في اسم أكلة معروفة بالظبط → صنفين. «ورق عنب» و«وراك» زي ما هما */
@@ -542,5 +579,5 @@
         return { result: result, toPush: toPush, dropQueued: dropQueued, known: new Set(R.keys()) };
     }
 
-    return { SEED_FOODS, MEAL_TYPES, ACTIVITY, GOALS, RATES, toEnglishDigits, norm, parseNumber, round, splitMeal, readQuantity, matchFood, parsePiece, parseMeal, recompute, setValue, totals, dayTotals, addDays, weekDays, defaultMealType, progress, normalizeTarget, normalizeTargets, recipeTotals, recipePer100, suggestTargets, ensureSeeds, foodFromRow, findFoodByName, mergeById, DEFAULT_TARGETS, DEFAULT_PROFILE };
+    return { SEED_FOODS, MEAL_TYPES, ACTIVITY, GOALS, RATES, toEnglishDigits, norm, parseNumber, round, splitMeal, readQuantity, matchFood, suggestFood, parsePiece, parseMeal, recompute, setValue, totals, dayTotals, addDays, weekDays, defaultMealType, progress, normalizeTarget, normalizeTargets, recipeTotals, recipePer100, suggestTargets, ensureSeeds, foodFromRow, findFoodByName, mergeById, DEFAULT_TARGETS, DEFAULT_PROFILE };
 });

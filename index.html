@@ -771,6 +771,39 @@
                 if (!(r.grams > 0) && !(r.kcal > 0) && !r.zeroOk) return '<span class="text-[10px] font-bold text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded-md">حدد الكمية</span>';
                 return '';
             }
+            // اقتراح من القاموس لصنف مكتوب بشكل قريب (توست شعير طري ← توست سن شعير): ما بيتبدلش لوحده، المستخدم بيوافق
+            function suggestHtml(r, i, acc, ai) {
+                if (!r.suggest) return '';
+                return '<div data-suggest class="mb-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-900 flex items-center gap-2 flex-wrap"><span class="font-bold">تقصد «' + escapeHTML(r.suggest.name) + '»؟</span>' +
+                    '<button type="button" data-' + acc + '="' + i + '" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold">أيوه</button>' +
+                    '<button type="button" data-' + ai + '="' + i + '" class="px-3 py-1 rounded-lg bg-white border border-amber-300 text-amber-800 font-bold">لا، احسبها</button></div>';
+            }
+            function acceptSuggestion(r) {
+                const s = r && r.suggest;
+                if (!s || !s.row) return false;
+                const alt = s.row;
+                delete r.suggest;
+                Object.keys(alt).forEach((k) => { r[k] = alt[k]; });
+                r.fromAi = false; r.edited = false;
+                return true;
+            }
+            async function aiForRow(list, i, msg, rerender) {
+                const r = list && list.rows[i];
+                if (!r) return;
+                delete r.suggest;
+                rerender();
+                msg('بنحسب «' + r.name + '»…');
+                try {
+                    const data = await aiRequest({ action: 'analyzeMeal', text: r.raw || r.name, hints: foods.map((f) => f.name).slice(0, 150) });
+                    const aiRows = (Array.isArray(data.items) ? data.items : []).map(aiItemToRow);
+                    const at = list.rows.indexOf(r);
+                    if (at !== -1 && aiRows.length) list.rows.splice.apply(list.rows, [at, 1].concat(aiRows));
+                    rerender();
+                    msg(aiRows.length && aiRows.every((x) => x.fromAi) ? 'اتحسبت تقريبي. راجعها قبل الحفظ.' : 'مش معروفة، اكتب قيمها بنفسك.', aiRows.length && aiRows.every((x) => x.fromAi) ? 'ok' : 'warn');
+                } catch (err) {
+                    msg(aiErrorText(err));
+                }
+            }
             const inputCls = 'w-full rounded-xl border border-slate-200 bg-slate-50 px-2 py-2 text-sm text-center text-slate-800 focus:outline-none focus:border-emerald-400 focus:bg-white';
             function renderReview() {
                 const rows = entry ? entry.rows : [];
@@ -780,7 +813,7 @@
                     const v = (k) => String(k === 'kcal' ? Math.round(r[k] || 0) : C.round(r[k] || 0, 1));
                     return '<div class="review-row bg-white border ' + (!(r.grams > 0) && !(r.kcal > 0) ? 'border-rose-200' : 'border-slate-200') + ' rounded-2xl p-3" data-row="' + i + '">' +
                         '<div class="flex items-center gap-2 mb-2"><input data-f="name" value="' + escapeHTML(r.name) + '" placeholder="اسم الصنف" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-400 focus:bg-white">' +
-                        '<span data-badge>' + rowBadge(r) + '</span><button type="button" data-remove="' + i + '" class="shrink-0 w-8 h-8 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-lg font-bold" aria-label="شيل الصنف">×</button></div>' +
+                        '<span data-badge>' + rowBadge(r) + '</span><button type="button" data-remove="' + i + '" class="shrink-0 w-8 h-8 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-lg font-bold" aria-label="شيل الصنف">×</button></div>' + suggestHtml(r, i, 'accept', 'airow') +
                         '<div class="grid grid-cols-2 gap-2 mb-2"><label class="text-[11px] font-bold text-slate-500">الكمية<input data-f="qty" inputmode="decimal" value="' + qty + '" class="mt-0.5 ' + inputCls + '"></label>' +
                         '<label class="text-[11px] font-bold text-slate-500">الوحدة<select data-f="unit" class="mt-0.5 ' + inputCls + '">' + unitOptions(r).map((u) => '<option' + (u === r.unit ? ' selected' : '') + '>' + escapeHTML(u) + '</option>').join('') + '</select></label></div>' +
                         '<div class="grid grid-cols-4 gap-1.5">' +
@@ -837,6 +870,7 @@
                 if (el.dataset.f !== 'name' || !entry) return;
                 const i = Number(el.closest('.review-row').dataset.row);
                 const r = entry.rows[i];
+                if (r.suggest) { delete r.suggest; const sb = el.closest('.review-row').querySelector('[data-suggest]'); if (sb) sb.remove(); }
                 const food = C.findFoodByName(foods, r.name);
                 if (food && food.id !== r.foodId) {
                     r.foodId = food.id; r.fromAi = false; r.edited = false;
@@ -857,6 +891,7 @@
                 if (c === 'ai_quota') return 'خلص المسموح النهارده لحساب الأكلات الجديدة. جرّب بكرة، أو اكتب القيم بنفسك.';
                 if (c === 'unreadable_image' || c === 'bad_image') return 'الصورة مش واضحة كفاية. صوّر جدول القيم الغذائية قريب وفي نور كويس، أو اكتب القيم بنفسك.';
                 if (c === 'ai_unavailable') return 'الخدمة مشغولة دلوقتي. جرّب كمان شوية، أو اكتب القيم بنفسك.';
+                if (c === 'timeout') return 'الحساب أخد وقت أطول من اللازم. جرّب تاني بعد شوية، أو اكتب القيم بنفسك.';
                 if (c === 'network') return 'مفيش نت دلوقتي. اكتب القيم بنفسك أو جرّب لما النت يرجع.';
                 if (c === 'bad_token') return 'الربط بالشيت محتاج يتجدد. افتح «المزامنة مع جوجل شيتس».';
                 return 'ماقدرناش نحسب دلوقتي. اكتب القيم بنفسك أو جرّب تاني.';
@@ -864,7 +899,7 @@
             async function aiRequest(payload) {
                 if (!syncConfigured()) throw Object.assign(new Error('no_sync'), { code: 'no_sync' });
                 if (navigator.onLine === false) throw Object.assign(new Error('network'), { code: 'network' });
-                try { return await syncRequest(payload); }
+                try { return await syncRequest(payload, undefined, undefined, AI_TIMEOUT_MS); }
                 catch (err) { if (err.code === 'bad_token') { syncAuthFailed = true; setSyncState('auth'); } throw err; }
             }
             function aiItemToRow(it) {
@@ -881,10 +916,14 @@
                 if (!text) { entryMsg('اكتب اللي كلته الأول، مثلاً: 2 بيضة ونص رغيف'); return; }
                 const rows = C.parseMeal(text, foods);
                 const known = rows.filter((r) => r.foodId);
-                const unknown = rows.filter((r) => !r.foodId);
+                const pending = rows.filter((r) => !r.foodId && r.suggest);
+                const unknown = rows.filter((r) => !r.foodId && !r.suggest);
                 entry.rows = rows;
                 renderReview();
-                if (!unknown.length) { entryMsg(rows.some((r) => !(r.grams > 0)) ? 'فيه صنف من غير كمية. اكتب الكمية في الخانة الحمرا.' : 'كل الأصناف اتحسبت من القاموس.', rows.some((r) => !(r.grams > 0)) ? 'warn' : 'ok'); return; }
+                if (!unknown.length) {
+                    if (pending.length) { entryMsg('فيه صنف قريب من القاموس: دوس «أيوه» لو ده هو، أو «لا، احسبها» لو حاجة تانية.', 'warn'); return; }
+                    entryMsg(rows.some((r) => !(r.grams > 0)) ? 'فيه صنف من غير كمية. اكتب الكمية في الخانة الحمرا.' : 'كل الأصناف اتحسبت من القاموس.', rows.some((r) => !(r.grams > 0)) ? 'warn' : 'ok'); return;
+                }
                 const btn = $('calcBtn');
                 btn.disabled = true; btn.textContent = 'بنحسب الأكلات الجديدة…';
                 entryMsg('');
@@ -892,7 +931,7 @@
                     const data = await aiRequest({ action: 'analyzeMeal', text: unknown.map((r) => r.raw).join('، '), hints: foods.map((f) => f.name).slice(0, 150) });
                     const aiRows = (Array.isArray(data.items) ? data.items : []).map(aiItemToRow);
                     if (!entry) return;
-                    entry.rows = known.concat(aiRows.length ? aiRows : unknown);
+                    entry.rows = known.concat(pending, aiRows.length ? aiRows : unknown);
                     renderReview();
                     const notKnown = aiRows.filter((r) => !r.fromAi).length;
                     entryMsg(notKnown ? 'فيه أكلة مش معروفة، اكتب قيمها بنفسك أو علّمها للتطبيق من القاموس.' : 'الأكلات اللي مكنتش في القاموس اتحسبت تقريبي. راجعها، وهتتحفظ في القاموس لما تحفظ الوجبة.', notKnown ? 'warn' : 'ok');
@@ -1188,7 +1227,7 @@
                     const v = (k) => String(k === 'kcal' ? Math.round(r[k] || 0) : C.round(r[k] || 0, 1));
                     return '<div class="recipe-row bg-white border ' + (!(r.grams > 0) && !(r.kcal > 0) && !r.zeroOk ? 'border-rose-200' : 'border-slate-200') + ' rounded-2xl p-3" data-rrow="' + i + '">' +
                         '<div class="flex items-center gap-2 mb-2"><input data-f="name" value="' + escapeHTML(r.name) + '" placeholder="اسم المكوّن" class="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-800 focus:outline-none focus:border-emerald-400 focus:bg-white">' +
-                        '<span data-badge>' + rowBadge(r) + '</span><button type="button" data-rremove="' + i + '" class="shrink-0 w-8 h-8 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-lg font-bold" aria-label="شيل المكوّن">×</button></div>' +
+                        '<span data-badge>' + rowBadge(r) + '</span><button type="button" data-rremove="' + i + '" class="shrink-0 w-8 h-8 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 text-lg font-bold" aria-label="شيل المكوّن">×</button></div>' + suggestHtml(r, i, 'raccept', 'rairow') +
                         '<div class="grid grid-cols-2 gap-2 mb-2"><label class="text-[11px] font-bold text-slate-500">الكمية<input data-f="qty" inputmode="decimal" value="' + qty + '" class="mt-0.5 ' + inputCls + '"></label>' +
                         '<label class="text-[11px] font-bold text-slate-500">الوحدة<select data-f="unit" class="mt-0.5 ' + inputCls + '">' + unitOptions(r).map((u) => '<option' + (u === r.unit ? ' selected' : '') + '>' + escapeHTML(u) + '</option>').join('') + '</select></label></div>' +
                         '<div class="grid grid-cols-4 gap-1.5">' +
@@ -1272,6 +1311,7 @@
                 if (el.dataset.f !== 'name' || !recipe) return;
                 const i = Number(el.closest('.recipe-row').dataset.rrow);
                 const r = recipe.rows[i];
+                if (r.suggest) { delete r.suggest; const sb = el.closest('.recipe-row').querySelector('[data-suggest]'); if (sb) sb.remove(); }
                 const food = C.findFoodByName(foods, r.name);
                 if (food && food.id !== r.foodId) {
                     r.foodId = food.id; r.fromAi = false; r.edited = false;
@@ -1289,9 +1329,11 @@
                 const rows = C.parseMeal(text, foods);
                 rows.forEach((r) => { if (r.foodId && r.per100 && r.per100.kcal === 0 && r.per100.protein === 0 && r.per100.carbs === 0 && r.per100.fat === 0) r.zeroOk = true; });
                 const known = rows.filter((r) => r.foodId);
-                const unknown = rows.filter((r) => !r.foodId);
+                const pending = rows.filter((r) => !r.foodId && r.suggest);
+                const unknown = rows.filter((r) => !r.foodId && !r.suggest);
                 recipe.rows = rows; recipe.dirty = true;
                 renderRecipe();
+                if (!unknown.length && pending.length) { recipeMsg('فيه مكوّن قريب من القاموس: دوس «أيوه» لو ده هو، أو «لا، احسبه» لو حاجة تانية.', 'warn'); return; }
                 if (!unknown.length) { recipeMsg(rows.some((r) => !(r.grams > 0)) ? 'فيه مكوّن من غير كمية. اكتب الكمية في الخانة الحمرا.' : 'كل المكونات اتحسبت من القاموس. راجع الأرقام قبل الحفظ.', rows.some((r) => !(r.grams > 0)) ? 'warn' : 'ok'); return; }
                 const btn = $('recipeCalcBtn');
                 btn.disabled = true; btn.textContent = 'بنحسب المكونات الجديدة…';
@@ -1300,7 +1342,7 @@
                     const data = await aiRequest({ action: 'analyzeMeal', text: unknown.map((r) => r.raw).join('، '), hints: foods.map((f) => f.name).slice(0, 150) });
                     const aiRows = (Array.isArray(data.items) ? data.items : []).map(aiItemToRow);
                     if (!recipe) return;
-                    recipe.rows = known.concat(aiRows.length ? aiRows : unknown); recipe.dirty = true;
+                    recipe.rows = known.concat(pending, aiRows.length ? aiRows : unknown); recipe.dirty = true;
                     renderRecipe();
                     const notKnown = aiRows.filter((r) => !r.fromAi).length;
                     recipeMsg(notKnown ? 'فيه مكوّن مش معروف، اكتب قيمه بنفسك.' : 'المكونات اللي مكنتش في القاموس اتحسبت تقريبي. راجعها قبل الحفظ.', notKnown ? 'warn' : 'ok');
@@ -1634,6 +1676,8 @@
             const MIN_PASSWORD_LENGTH = 8;
             const SYNC_BATCH = 100;
             const SYNC_TIMEOUT_MS = 60000;
+            // الحساب بالذكاء الاصطناعي ممكن يجرّب نموذجين (٢٥ ثانية للأولى كحد أقصى للانتقال + محاولة تانية)، فمهلته أطول من باقي الطلبات
+            const AI_TIMEOUT_MS = 90000;
             const PULL_GAP_MS = 60000;
             let syncUrl = '', syncToken = '', syncSheet = '';
             let syncHasPassword = null, syncHasKey = null;
@@ -1717,9 +1761,9 @@
                 if (last) { try { parts.push('آخر حفظ: ' + new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(last))); } catch (e) {} }
                 $('syncActiveInfo').textContent = parts.join(' • ');
             }
-            async function syncRequest(payload, url, token) {
+            async function syncRequest(payload, url, token, timeoutMs) {
                 const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-                const timer = controller ? setTimeout(() => controller.abort(), SYNC_TIMEOUT_MS) : null;
+                const timer = controller ? setTimeout(() => controller.abort(), timeoutMs || SYNC_TIMEOUT_MS) : null;
                 let res;
                 try {
                     res = await fetch(url || syncUrl, {
@@ -1730,6 +1774,7 @@
                         signal: controller ? controller.signal : undefined
                     });
                 } catch (e) {
+                    if (controller && controller.signal.aborted) throw Object.assign(new Error('timeout'), { code: 'timeout' });
                     throw Object.assign(new Error('network'), { code: 'network' });
                 } finally { if (timer) clearTimeout(timer); }
                 let data = null;
@@ -2028,6 +2073,12 @@
             $('reviewList').addEventListener('change', (e) => { if (e.target.dataset.f === 'unit') return; onReviewChange(e); });
             $('reviewList').addEventListener('change', (e) => { if (e.target.dataset.f === 'unit') onReviewInput(e); });
             $('reviewList').addEventListener('focusout', (e) => { const f = e.target.dataset && e.target.dataset.f; if (f && f !== 'name' && f !== 'unit') { const card = e.target.closest('.review-row'); if (card) setTimeout(() => refreshRowCard(Number(card.dataset.row)), 0); } });
+            $('reviewList').addEventListener('click', (e) => {
+                const ac = e.target.closest('[data-accept]');
+                if (ac && entry) { if (acceptSuggestion(entry.rows[Number(ac.dataset.accept)])) { renderReview(); entryMsg(''); } return; }
+                const ai = e.target.closest('[data-airow]');
+                if (ai && entry) { aiForRow(entry, Number(ai.dataset.airow), entryMsg, renderReview); return; }
+            });
             $('reviewList').addEventListener('click', (e) => { const b = e.target.closest('[data-remove]'); if (b && entry) { entry.rows.splice(Number(b.dataset.remove), 1); renderReview(); } });
             $('addRowBtn').addEventListener('click', () => { if (!entry) return; entry.rows.push(C.recompute({ raw: '', name: '', foodId: null, qty: null, unit: 'جم', grams: 0, unitName: '', unitGrams: 0, per100: null })); renderReview(); const inputs = document.querySelectorAll('.review-row [data-f="name"]'); if (inputs.length) inputs[inputs.length - 1].focus(); });
             $('entrySaveBtn').addEventListener('click', saveEntry);
@@ -2065,6 +2116,12 @@
             $('recipeFinal').addEventListener('input', () => { if (recipe) recipe.dirty = true; renderRecipeSummary(); });
             $('recipeList').addEventListener('input', onRecipeInput);
             $('recipeList').addEventListener('change', (e) => { if (e.target.dataset.f === 'name') onRecipeChange(e); else if (e.target.dataset.f === 'unit') onRecipeInput(e); });
+            $('recipeList').addEventListener('click', (e) => {
+                const ac = e.target.closest('[data-raccept]');
+                if (ac && recipe) { if (acceptSuggestion(recipe.rows[Number(ac.dataset.raccept)])) { recipe.dirty = true; renderRecipe(); recipeMsg(''); } return; }
+                const ai = e.target.closest('[data-rairow]');
+                if (ai && recipe) { recipe.dirty = true; aiForRow(recipe, Number(ai.dataset.rairow), (m, k) => recipeMsg(k ? m : escapeHTML(m), k), renderRecipe); return; }
+            });
             $('recipeList').addEventListener('click', (e) => { const b = e.target.closest('[data-rremove]'); if (b && recipe) { recipe.dirty = true; recipe.rows.splice(Number(b.dataset.rremove), 1); renderRecipe(); } });
             $('recipeAddRowBtn').addEventListener('click', () => { if (!recipe) recipe = { rows: [], editId: null }; recipe.dirty = true; recipe.rows.push({ raw: '', name: '', foodId: null, qty: null, unit: 'جم', grams: 0, unitName: '', unitGrams: 0, per100: null, kcal: 0, protein: 0, carbs: 0, fat: 0 }); renderRecipe(); const ins = document.querySelectorAll('.recipe-row [data-f="name"]'); if (ins.length) ins[ins.length - 1].focus(); });
             $('teachSaveBtn').addEventListener('click', saveTeach);

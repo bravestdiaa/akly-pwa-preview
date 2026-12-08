@@ -1,4 +1,4 @@
-const CACHE_NAME = 'akly-preview-v4';
+const CACHE_NAME = 'akly-preview-v5';
 const URLS_TO_CACHE = [
   './',
   './index.html',
